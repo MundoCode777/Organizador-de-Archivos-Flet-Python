@@ -12282,3 +12282,19 @@ UnicodeEncodeError: 'charmap' codec can't encode character '\U0001f50d' in posit
 2025-07-13 19:42:20,709 - INFO - App session started
 2025-07-13 19:42:46,949 - INFO - Extracción de audio completada. 0 archivos convertidos a mp3.
 2025-07-13 19:43:22,905 - INFO - Extracción de audio completada. 1 archivos convertidos a mp3.
+2025-07-13 19:46:01,501 - INFO - Assets path configured: C:\Users\ytpen\Desktop\Organizador\Organizador-de-Archivos-Flet-Python\assets
+2025-07-13 19:46:01,503 - INFO - Starting up TCP server on localhost:54740
+2025-07-13 19:46:01,511 - INFO - Flet app has started...
+2025-07-13 19:46:01,517 - INFO - App URL: tcp://localhost:54740
+2025-07-13 19:46:01,517 - INFO - Starting Flet View app...
+2025-07-13 19:46:01,517 - INFO - Looking for Flet executable at: C:\Users\ytpen\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\flet_desktop\app\flet\flet.exe
+2025-07-13 19:46:01,517 - INFO - Flet View found in: C:\Users\ytpen\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\flet_desktop\app\flet\flet.exe
+2025-07-13 19:46:01,793 - INFO - App session started
+2025-07-13 19:49:13,026 - INFO - Assets path configured: C:\Users\ytpen\Desktop\Organizador\Organizador-de-Archivos-Flet-Python\assets
+2025-07-13 19:49:13,027 - INFO - Starting up TCP server on localhost:54790
+2025-07-13 19:49:13,037 - INFO - Flet app has started...
+2025-07-13 19:49:13,046 - INFO - App URL: tcp://localhost:54790
+2025-07-13 19:49:13,046 - INFO - Starting Flet View app...
+2025-07-13 19:49:13,046 - INFO - Looking for Flet executable at: C:\Users\ytpen\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\flet_desktop\app\flet\flet.exe
+2025-07-13 19:49:13,046 - INFO - Flet View found in: C:\Users\ytpen\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\flet_desktop\app\flet\flet.exe
+2025-07-13 19:49:13,346 - INFO - App session started

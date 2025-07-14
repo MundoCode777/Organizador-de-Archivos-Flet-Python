@@ -561,36 +561,6 @@ class AplicacionGestorArchivos:
                                     self.boton_extraer_audio,
                                     self.barra_progreso_audio,
                                     self.texto_estado_audio,
-                                    ft.Container(
-                                        content=ft.Column([
-                                            ft.Text(
-                                                "ℹ️ Información:",
-                                                size=14,
-                                                weight=ft.FontWeight.W_500,
-                                                color=ft.Colors.PRIMARY
-                                            ),
-                                            ft.Text(
-                                                "• Formatos de video soportados: MP4, AVI, MOV, MKV, FLV, WMV, WebM y más",
-                                                size=12,
-                                                color=ft.Colors.GREY_600
-                                            ),
-                                            ft.Text(
-                                                "• Requiere FFmpeg instalado en el sistema",
-                                                size=12,
-                                                color=ft.Colors.GREY_600
-                                            ),
-                                            ft.Text(
-                                                "• Mayor calidad = archivos más grandes",
-                                                size=12,
-                                                color=ft.Colors.GREY_600
-                                            )
-                                        ]),
-                                        padding=15,
-                                        border=ft.border.all(1, ft.Colors.GREY_400),
-                                        border_radius=8,
-                                        bgcolor=ft.Colors.GREY_100,
-                                        margin=ft.margin.only(top=10)
-                                    )
                                 ],
                                 scroll=ft.ScrollMode.ADAPTIVE,
                                 expand=True
