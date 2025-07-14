@@ -12272,3 +12272,13 @@ UnicodeEncodeError: 'charmap' codec can't encode character '\U0001f50d' in posit
 2025-07-11 22:50:21,399 - INFO - Convertido AndresDev.png a webp
 2025-07-11 22:50:21,519 - INFO - Convertido f4806d78-7202-4721-b655-0e603530b6b7.jpg a webp
 2025-07-11 22:50:21,527 - INFO - Conversión de imágenes completada. 5 archivos convertidos a webp.
+2025-07-13 19:42:19,865 - INFO - Assets path configured: C:\Users\ytpen\Desktop\Organizador\Organizador-de-Archivos-Flet-Python\assets
+2025-07-13 19:42:19,889 - INFO - Starting up TCP server on localhost:54674
+2025-07-13 19:42:19,905 - INFO - Flet app has started...
+2025-07-13 19:42:19,941 - INFO - App URL: tcp://localhost:54674
+2025-07-13 19:42:19,941 - INFO - Starting Flet View app...
+2025-07-13 19:42:19,941 - INFO - Looking for Flet executable at: C:\Users\ytpen\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\flet_desktop\app\flet\flet.exe
+2025-07-13 19:42:19,943 - INFO - Flet View found in: C:\Users\ytpen\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.11_qbz5n2kfra8p0\LocalCache\local-packages\Python311\site-packages\flet_desktop\app\flet\flet.exe
+2025-07-13 19:42:20,709 - INFO - App session started
+2025-07-13 19:42:46,949 - INFO - Extracción de audio completada. 0 archivos convertidos a mp3.
+2025-07-13 19:43:22,905 - INFO - Extracción de audio completada. 1 archivos convertidos a mp3.
