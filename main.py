@@ -571,7 +571,7 @@ class AplicacionGestorArchivos:
                 ],
                 expand=1,
             ),
-            ft.Container( # Pie de página
+            ft.Container( # Pie de página para diseño
                 content=ft.Text(
                     "Desarrolladores: [SAVC16-S.A.V.C16, MundoCode777-Andres.dev] | Autor: [Steven Alexander Villamar Cevallos]",
                     size=10,
