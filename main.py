@@ -355,8 +355,6 @@ class AplicacionGestorArchivos:
                 ft.dropdown.Option("wav", "WAV"),
                 ft.dropdown.Option("flac", "FLAC"),
                 ft.dropdown.Option("aac", "AAC"),
-                ft.dropdown.Option("ogg", "OGG"),
-                ft.dropdown.Option("m4a", "M4A"),
             ],
             value="mp3",
             width=150
