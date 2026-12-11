@@ -1,6 +1,8 @@
 import os
 import logging
 
+from historial import registrar_operacion
+
 logger = logging.getLogger(__name__)
 
 def previsualizar_renombrado_archivos(directorio_origen: str, prefijo: str, sufijo: str, inicio_numerico: int):
@@ -55,12 +57,23 @@ def realizar_renombrado_masivo(archivos_a_renombrar: list[tuple[str, str]]):
         int: El número de archivos renombrados exitosamente.
     """
     contador = 0
-    for original_path, new_path in archivos_a_renombrar:
-        try:
-            if original_path != new_path: # Evitar renombrar si el nombre es idéntico
-                os.rename(original_path, new_path)
-                logger.info(f"Renombrado '{os.path.basename(original_path)}' a '{os.path.basename(new_path)}'")
-                contador += 1
-        except OSError as ex:
-            logger.error(f"Error al renombrar {os.path.basename(original_path)} a {os.path.basename(new_path)}: {ex}")
+    movimientos = []
+    try:
+        for original_path, new_path in archivos_a_renombrar:
+            try:
+                if original_path != new_path: # Evitar renombrar si el nombre es idéntico
+                    if os.path.exists(new_path):
+                        # No sobrescribir nunca un archivo existente
+                        logger.warning(f"Ya existe '{os.path.basename(new_path)}', se omite.")
+                        continue
+                    os.rename(original_path, new_path)
+                    movimientos.append((original_path, new_path))
+                    logger.info(f"Renombrado '{os.path.basename(original_path)}' a '{os.path.basename(new_path)}'")
+                    contador += 1
+            except OSError as ex:
+                logger.error(f"Error al renombrar {os.path.basename(original_path)} a {os.path.basename(new_path)}: {ex}")
+    finally:
+        if movimientos:
+            carpeta = os.path.dirname(movimientos[0][0])
+            registrar_operacion("renombrar", f"Renombrar {len(movimientos)} archivos en {carpeta}", movimientos)
     return contador

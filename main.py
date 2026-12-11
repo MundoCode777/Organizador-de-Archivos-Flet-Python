@@ -54,6 +54,11 @@ from audio import (
     FORMATOS_AUDIO_SOPORTADOS
 )
 
+# Nuevas funciones: deshacer, fotos parecidas y modo vigilante
+import historial
+import duplicados_similares
+from vigilante import Vigilante, disponible as vigilante_disponible
+
 # --- Configuración e Inicialización de Logs (centralizado aquí) ---
 def configurar_logging():
     """Configura el sistema de logging para la aplicación."""
@@ -94,17 +99,19 @@ class AplicacionGestorArchivos:
         self._selector_archivos = ft.FilePicker(on_result=self._al_seleccionar_archivo_resultado)
         self.pagina.overlay.append(self._selector_archivos)
 
+        self.carpetas_personalizadas: list[tuple[str, list[str]]] = []
+        self.archivos_seleccionados_para_fusion: list[str] = []
+        self.archivos_seleccionados_para_renombrar: list[str] = [] # Almacena las rutas originales para renombrar
+        self.mapa_archivos_duplicados: dict[str, list[str]] = {}
+        self.vigilante = None  # Instancia de Vigilante cuando el modo vigilante está activo
+
         # Verificar FFmpeg al inicializar
         self._verificar_ffmpeg_disponible()
 
         self._inicializar_componentes_ui()
         self._anadir_ui_a_pagina()
+        self._refrescar_historial_ui()
         self.pagina.update()
-
-        self.carpetas_personalizadas: list[tuple[str, list[str]]] = []
-        self.archivos_seleccionados_para_fusion: list[str] = []
-        self.archivos_seleccionados_para_renombrar: list[str] = [] # Almacena las rutas originales para renombrar
-        self.mapa_archivos_duplicados: dict[str, list[str]] = {}
 
     def _configurar_pagina(self):
         self.pagina.title = "Administrador de Archivos Inteligente"
@@ -142,6 +149,8 @@ class AplicacionGestorArchivos:
         self._inicializar_ui_fusion_pdf()
         self._inicializar_ui_convertir_imagenes()
         self._inicializar_ui_extraer_audio()  # Nueva inicialización
+        self._inicializar_ui_vigilante()
+        self._inicializar_ui_historial()
 
     def _inicializar_ui_organizacion(self):
         self.entrada_musica = ft.TextField(label="Carpeta Música", value="Música", width=150)
@@ -154,6 +163,12 @@ class AplicacionGestorArchivos:
             icon=ft.Icons.AUTO_AWESOME,
             on_click=self._al_hacer_click_organizar,
             width=200
+        )
+        self.boton_deshacer_organizacion = ft.OutlinedButton(
+            "Deshacer última operación",
+            icon=ft.Icons.UNDO,
+            on_click=self._al_hacer_click_deshacer_ultima,
+            tooltip="Devuelve los archivos a donde estaban antes"
         )
         self.area_texto_resumen = ft.TextField(
             label="Resumen de Archivos",
@@ -196,10 +211,34 @@ class AplicacionGestorArchivos:
             on_click=self._al_hacer_click_escanear_duplicados
         )
         self.boton_eliminar_duplicados = ft.ElevatedButton(
-            "Eliminar Seleccionados",
-            icon=ft.Icons.DELETE_FOREVER,
+            "Enviar Seleccionados a la Papelera",
+            icon=ft.Icons.DELETE,
             on_click=self._al_hacer_click_eliminar_duplicados,
             disabled=True
+        )
+        self.dropdown_modo_duplicados = ft.Dropdown(
+            label="Modo de búsqueda",
+            options=[
+                ft.dropdown.Option("exactos", "Archivos idénticos"),
+                ft.dropdown.Option("similares", "Fotos parecidas"),
+            ],
+            value="exactos",
+            width=220,
+            on_change=self._al_cambiar_modo_duplicados
+        )
+        self.slider_sensibilidad = ft.Slider(
+            min=1, max=5, divisions=4, value=3,
+            label="Sensibilidad: {value}",
+            width=250,
+        )
+        self.fila_sensibilidad = ft.Row(
+            [
+                ft.Text("Sensibilidad:"),
+                ft.Text("Casi idénticas", size=11),
+                self.slider_sensibilidad,
+                ft.Text("Solo similares", size=11),
+            ],
+            visible=False
         )
         self.texto_estado_duplicados = ft.Text("Listo para escanear duplicados.")
         self.barra_progreso_duplicados = ft.ProgressBar(value=0, visible=False, width=400)
@@ -377,7 +416,52 @@ class AplicacionGestorArchivos:
         )
         self.texto_estado_audio = ft.Text("Listo para extraer audio de videos.")
         self.barra_progreso_audio = ft.ProgressBar(value=0, visible=False, width=400)
-    
+
+    def _inicializar_ui_vigilante(self):
+        """Componentes del Modo Vigilante (organización automática de una carpeta)."""
+        carpeta_descargas = os.path.join(os.path.expanduser("~"), "Downloads")
+        self.entrada_ruta_vigilante = ft.TextField(
+            label="Carpeta a vigilar",
+            value=carpeta_descargas if os.path.isdir(carpeta_descargas) else "",
+            read_only=True,
+            expand=True,
+            on_focus=lambda e: self._abrir_dialogo_seleccion_carpeta(self.entrada_ruta_vigilante)
+        )
+        self.boton_seleccionar_vigilante = ft.ElevatedButton(
+            "Seleccionar Carpeta",
+            icon=ft.Icons.FOLDER_OPEN,
+            on_click=lambda e: self._abrir_dialogo_seleccion_carpeta(self.entrada_ruta_vigilante)
+        )
+        self.checkbox_vigilante_existentes = ft.Checkbox(
+            label="Organizar también los archivos que ya están en la carpeta",
+            value=False
+        )
+        self.boton_vigilante = ft.ElevatedButton(
+            "Activar Modo Vigilante",
+            icon=ft.Icons.VISIBILITY,
+            on_click=self._al_hacer_click_vigilante,
+            disabled=not vigilante_disponible()
+        )
+        self.texto_estado_vigilante = ft.Text(
+            "Modo vigilante desactivado." if vigilante_disponible()
+            else "Falta la librería 'watchdog' (pip install watchdog)."
+        )
+        self.lista_actividad_vigilante = ft.ListView(expand=True, spacing=4, auto_scroll=True)
+
+    def _inicializar_ui_historial(self):
+        """Componentes de la pestaña Historial (deshacer operaciones)."""
+        self.lista_historial_ui = ft.Column(scroll=ft.ScrollMode.ADAPTIVE, expand=True)
+        self.boton_refrescar_historial = ft.ElevatedButton(
+            "Actualizar",
+            icon=ft.Icons.REFRESH,
+            on_click=lambda e: self._refrescar_historial_ui()
+        )
+        self.boton_limpiar_historial = ft.OutlinedButton(
+            "Vaciar historial",
+            icon=ft.Icons.DELETE_SWEEP,
+            on_click=self._al_hacer_click_limpiar_historial
+        )
+
     def _anadir_ui_a_pagina(self):
         """Añade los controles UI a la página de Flet."""
         self.pagina.add(
@@ -411,7 +495,7 @@ class AplicacionGestorArchivos:
                                         ]
                                     ),
                                     ft.Divider(),
-                                    self.boton_organizar_archivos,
+                                    ft.Row([self.boton_organizar_archivos, self.boton_deshacer_organizacion]),
                                     self.barra_progreso_general,
                                     ft.Row([self.area_texto_resumen, self.imagen_grafico_resumen]),
                                 ],
@@ -431,6 +515,7 @@ class AplicacionGestorArchivos:
                                         [self.entrada_ruta_duplicados, self.boton_seleccionar_carpeta_duplicados],
                                         alignment=ft.MainAxisAlignment.START,
                                     ),
+                                    ft.Row([self.dropdown_modo_duplicados, self.fila_sensibilidad]),
                                     ft.Row(
                                         [self.boton_escanear_duplicados, self.boton_eliminar_duplicados]
                                     ),
@@ -565,9 +650,66 @@ class AplicacionGestorArchivos:
                             ),
                             padding=10
                         )
+                    ),
+                    ft.Tab(
+                        text="Modo Vigilante",
+                        icon=ft.Icons.VISIBILITY,
+                        content=ft.Container(
+                            content=ft.Column(
+                                [
+                                    ft.Text(
+                                        "Organiza automáticamente cada archivo nuevo que llegue a una carpeta "
+                                        "(ideal para Descargas). Usa las mismas carpetas que la pestaña "
+                                        "'Organizar Archivos' y todo se puede deshacer desde 'Historial'.",
+                                        size=13
+                                    ),
+                                    ft.Divider(),
+                                    ft.Row([self.entrada_ruta_vigilante, self.boton_seleccionar_vigilante]),
+                                    self.checkbox_vigilante_existentes,
+                                    self.boton_vigilante,
+                                    self.texto_estado_vigilante,
+                                    ft.Text("Actividad:", weight=ft.FontWeight.BOLD),
+                                    ft.Container(
+                                        content=self.lista_actividad_vigilante,
+                                        expand=True,
+                                        border=ft.border.all(1, ft.Colors.BLUE_GREY_700),
+                                        border_radius=5,
+                                        padding=10
+                                    ),
+                                ],
+                                expand=True
+                            ),
+                            padding=10
+                        )
+                    ),
+                    ft.Tab(
+                        text="Historial",
+                        icon=ft.Icons.HISTORY,
+                        content=ft.Container(
+                            content=ft.Column(
+                                [
+                                    ft.Text(
+                                        "Aquí puedes deshacer organizaciones, renombrados y lo que hizo el "
+                                        "Modo Vigilante. Los archivos vuelven a donde estaban.",
+                                        size=13
+                                    ),
+                                    ft.Row([self.boton_refrescar_historial, self.boton_limpiar_historial]),
+                                    ft.Container(
+                                        content=self.lista_historial_ui,
+                                        expand=True,
+                                        border=ft.border.all(1, ft.Colors.BLUE_GREY_700),
+                                        border_radius=5,
+                                        padding=10
+                                    ),
+                                ],
+                                expand=True
+                            ),
+                            padding=10
+                        )
                     )
                 ],
                 expand=1,
+                on_change=self._al_cambiar_pestana,
             ),
             ft.Container( # Pie de página para diseño
                 content=ft.Text(
@@ -639,8 +781,9 @@ class AplicacionGestorArchivos:
             self.area_texto_resumen.value = texto_resumen
             self.imagen_grafico_resumen.src_base64 = base64_grafico
             self.imagen_grafico_resumen.visible = bool(base64_grafico)
-            self._mostrar_snackbar("Organización completada.")
+            self._mostrar_snackbar("Organización completada. Puedes deshacerla con 'Deshacer última operación'.")
             logger.info("Organización de archivos completada exitosamente.")
+            self._refrescar_historial_ui()
 
         except Exception as ex:
             logger.error(f"Error durante la organización de archivos: {ex}")
@@ -688,19 +831,43 @@ class AplicacionGestorArchivos:
         self.lista_archivos_duplicados_ui.controls.clear()
         self.pagina.update()
 
+        modo_similares = self.dropdown_modo_duplicados.value == "similares"
         try:
-            self.mapa_archivos_duplicados = await encontrar_archivos_duplicados(
-                directorio_escaneo,
-                lambda actual, total: self._actualizar_progreso_escaneo_duplicados(actual, total)
-            )
-            
+            miniaturas = {}
+            if modo_similares:
+                self.texto_estado_duplicados.value = "Analizando imágenes (puede tardar con muchas fotos)..."
+                self.pagina.update()
+                nivel = int(self.slider_sensibilidad.value or 3)
+
+                def buscar_similares():
+                    grupos = duplicados_similares.encontrar_imagenes_similares(
+                        directorio_escaneo, nivel,
+                        lambda actual, total: self._actualizar_progreso_escaneo_duplicados(actual, total)
+                    )
+                    minis = {r: duplicados_similares.miniatura_base64(r) for g in grupos.values() for r in g}
+                    return grupos, minis
+
+                self.mapa_archivos_duplicados, miniaturas = await asyncio.to_thread(buscar_similares)
+            else:
+                self.mapa_archivos_duplicados = await encontrar_archivos_duplicados(
+                    directorio_escaneo,
+                    lambda actual, total: self._actualizar_progreso_escaneo_duplicados(actual, total)
+                )
+
             if self.mapa_archivos_duplicados:
-                self.texto_estado_duplicados.value = f"Se encontraron {len(self.mapa_archivos_duplicados)} grupos de archivos duplicados."
+                tipo = "fotos parecidas" if modo_similares else "archivos duplicados"
+                self.texto_estado_duplicados.value = (
+                    f"Se encontraron {len(self.mapa_archivos_duplicados)} grupos de {tipo}. "
+                    "Revisa las casillas antes de enviar a la papelera."
+                )
                 for valor_hash, rutas in self.mapa_archivos_duplicados.items():
-                    self._anadir_entrada_duplicado_ui(rutas)
+                    self._anadir_entrada_duplicado_ui(rutas, miniaturas)
                 self.boton_eliminar_duplicados.disabled = False
             else:
-                self.texto_estado_duplicados.value = "No se encontraron archivos duplicados."
+                self.texto_estado_duplicados.value = (
+                    "No se encontraron fotos parecidas." if modo_similares
+                    else "No se encontraron archivos duplicados."
+                )
             self._mostrar_snackbar("Escaneo de duplicados completado.")
 
         except Exception as ex:
@@ -739,8 +906,8 @@ class AplicacionGestorArchivos:
 
         try:
             contador_eliminados = await asyncio.to_thread(eliminar_archivos, archivos_a_eliminar)
-            self.texto_estado_duplicados.value = f"Se eliminaron {contador_eliminados} archivos."
-            self._mostrar_snackbar(f"Se eliminaron {contador_eliminados} archivos.")
+            self.texto_estado_duplicados.value = f"Se enviaron {contador_eliminados} archivos a la papelera."
+            self._mostrar_snackbar(f"Se enviaron {contador_eliminados} archivos a la papelera (puedes recuperarlos desde allí).")
             
             await self._al_hacer_click_escanear_duplicados(None)
 
@@ -753,21 +920,31 @@ class AplicacionGestorArchivos:
             self.boton_escanear_duplicados.disabled = False
             self.pagina.update()
 
-    def _anadir_entrada_duplicado_ui(self, rutas_archivos: list[str]):
+    def _anadir_entrada_duplicado_ui(self, rutas_archivos: list[str], miniaturas: dict | None = None):
+        miniaturas = miniaturas or {}
         original_archivo = rutas_archivos[0]
         candidatos_duplicados = rutas_archivos[1:]
 
+        def miniatura(ruta):
+            b64 = miniaturas.get(ruta)
+            return [ft.Image(src_base64=b64, width=72, height=72, fit=ft.ImageFit.CONTAIN, border_radius=4)] if b64 else []
+
+        etiqueta_original = "Se conserva (mejor calidad)" if miniaturas else "Original"
         controles_grupo = [
-            ft.Text(f"Original: {os.path.basename(original_archivo)}", weight=ft.FontWeight.BOLD),
-            ft.Text(f"Ruta: {original_archivo}", size=10, color=ft.Colors.WHITE70),
+            ft.Row(miniatura(original_archivo) + [
+                ft.Column([
+                    ft.Text(f"{etiqueta_original}: {os.path.basename(original_archivo)}", weight=ft.FontWeight.BOLD),
+                    ft.Text(f"Ruta: {original_archivo}", size=10, color=ft.Colors.ON_SURFACE_VARIANT),
+                ], spacing=2, expand=True)
+            ]),
             ft.Divider()
         ]
 
         for ruta_dup in candidatos_duplicados:
             controles_grupo.append(
-                ft.Row([
+                ft.Row(miniatura(ruta_dup) + [
                     ft.Checkbox(label=ruta_dup, value=True, expand=True),
-                    ft.Text(f"({os.path.basename(ruta_dup)})", size=10, color=ft.Colors.WHITE54)
+                    ft.Text(f"({os.path.basename(ruta_dup)})", size=10, color=ft.Colors.ON_SURFACE_VARIANT)
                 ])
             )
         
@@ -908,8 +1085,9 @@ class AplicacionGestorArchivos:
             contador_renombrados = await asyncio.to_thread(realizar_renombrado_masivo, archivos_a_renombrar_list)
             
             self.texto_estado_renombrar.value = f"Renombrado completado. Se renombraron {contador_renombrados} archivos."
-            self._mostrar_snackbar(f"Se renombraron {contador_renombrados} archivos.")
+            self._mostrar_snackbar(f"Se renombraron {contador_renombrados} archivos. Puedes deshacerlo desde 'Historial'.")
             logger.info("Renombrado de archivos completado.")
+            self._refrescar_historial_ui()
 
         except Exception as ex:
             logger.error(f"Error durante el renombrado de archivos: {ex}")
@@ -1085,6 +1263,169 @@ class AplicacionGestorArchivos:
             self.barra_progreso_audio.visible = False
             self.barra_progreso_audio.value = 0
             self.pagina.update()
+
+    # --- Duplicados: cambio de modo ---
+    def _al_cambiar_modo_duplicados(self, e: ft.ControlEvent):
+        modo_similares = self.dropdown_modo_duplicados.value == "similares"
+        if modo_similares and not duplicados_similares.disponible():
+            self._mostrar_snackbar("Falta la librería 'imagehash'. Instálala con: pip install imagehash")
+            self.dropdown_modo_duplicados.value = "exactos"
+            modo_similares = False
+        self.fila_sensibilidad.visible = modo_similares
+        self.boton_escanear_duplicados.text = "Buscar Fotos Parecidas" if modo_similares else "Escanear Duplicados"
+        self.lista_archivos_duplicados_ui.controls.clear()
+        self.boton_eliminar_duplicados.disabled = True
+        self.pagina.update()
+
+    # --- Deshacer / Historial ---
+    def _al_cambiar_pestana(self, e: ft.ControlEvent):
+        pestana = e.control.tabs[e.control.selected_index]
+        if pestana.text == "Historial":
+            self._refrescar_historial_ui()
+
+    async def _al_hacer_click_deshacer_ultima(self, e: ft.ControlEvent):
+        op = historial.ultima_operacion_pendiente()
+        if not op:
+            self._mostrar_snackbar("No hay operaciones para deshacer.")
+            return
+        await self._deshacer_operacion(op["id"])
+
+    async def _deshacer_operacion(self, op_id: str):
+        if self.vigilante and self.vigilante.activo:
+            # Evita que el vigilante vuelva a organizar lo que estamos restaurando
+            self._mostrar_snackbar("Desactiva el Modo Vigilante antes de deshacer.")
+            return
+        try:
+            restaurados, omitidos = await asyncio.to_thread(historial.deshacer_operacion, op_id)
+            mensaje = f"Deshecho: {restaurados} archivos devueltos a su lugar."
+            if omitidos:
+                mensaje += f" {omitidos} no se encontraron (se movieron o borraron después)."
+            self._mostrar_snackbar(mensaje)
+        except Exception as ex:
+            logger.error(f"Error al deshacer: {ex}")
+            self._mostrar_snackbar(f"No se pudo deshacer: {ex}")
+        self._refrescar_historial_ui()
+
+    def _refrescar_historial_ui(self):
+        if not hasattr(self, "lista_historial_ui"):
+            return
+        self.lista_historial_ui.controls.clear()
+        operaciones = historial.listar_operaciones()
+        if not operaciones:
+            self.lista_historial_ui.controls.append(ft.Text("Todavía no hay operaciones registradas."))
+        iconos = {"organizar": ft.Icons.AUTO_AWESOME, "renombrar": ft.Icons.DRIVE_FILE_RENAME_OUTLINE,
+                  "vigilante": ft.Icons.VISIBILITY}
+        for op in operaciones:
+            deshecha = op.get("deshecha", False)
+            n = len(op.get("movimientos", []))
+            boton = ft.OutlinedButton(
+                "Deshecha" if deshecha else "Deshacer",
+                icon=ft.Icons.CHECK if deshecha else ft.Icons.UNDO,
+                disabled=deshecha,
+                on_click=lambda e, op_id=op["id"]: self.pagina.run_task(self._deshacer_operacion, op_id),
+            )
+            self.lista_historial_ui.controls.append(
+                ft.Container(
+                    content=ft.Row([
+                        ft.Icon(iconos.get(op.get("tipo"), ft.Icons.HISTORY)),
+                        ft.Column([
+                            ft.Text(op.get("descripcion", ""), weight=ft.FontWeight.BOLD),
+                            ft.Text(f"{op.get('fecha', '')} · {n} archivos", size=11,
+                                    color=ft.Colors.ON_SURFACE_VARIANT),
+                        ], spacing=2, expand=True),
+                        boton,
+                    ]),
+                    padding=10,
+                    border=ft.border.all(1, ft.Colors.BLUE_GREY_800),
+                    border_radius=5,
+                    opacity=0.5 if deshecha else 1,
+                )
+            )
+        self.pagina.update()
+
+    def _al_hacer_click_limpiar_historial(self, e: ft.ControlEvent):
+        def confirmar(ev):
+            self.pagina.close(dialogo)
+            historial.limpiar_historial()
+            self._refrescar_historial_ui()
+            self._mostrar_snackbar("Historial vaciado.")
+
+        dialogo = ft.AlertDialog(
+            modal=True,
+            title=ft.Text("¿Vaciar historial?"),
+            content=ft.Text("Ya no podrás deshacer las operaciones anteriores. Tus archivos no se modifican."),
+            actions=[
+                ft.TextButton("Cancelar", on_click=lambda ev: self.pagina.close(dialogo)),
+                ft.TextButton("Vaciar", on_click=confirmar),
+            ],
+        )
+        self.pagina.open(dialogo)
+
+    # --- Modo Vigilante ---
+    def _al_hacer_click_vigilante(self, e: ft.ControlEvent):
+        if self.vigilante and self.vigilante.activo:
+            self.vigilante.detener()
+            total = self.vigilante.contador
+            self.vigilante = None
+            self.boton_vigilante.text = "Activar Modo Vigilante"
+            self.boton_vigilante.icon = ft.Icons.VISIBILITY
+            self.entrada_ruta_vigilante.disabled = False
+            self.boton_seleccionar_vigilante.disabled = False
+            self.texto_estado_vigilante.value = f"Modo vigilante desactivado. Archivos organizados: {total}."
+            self._refrescar_historial_ui()
+            self.pagina.update()
+            return
+
+        carpeta = self.entrada_ruta_vigilante.value
+        if not carpeta or not os.path.isdir(carpeta):
+            self._mostrar_snackbar("Selecciona una carpeta válida para vigilar.")
+            return
+
+        carpetas_configuradas = obtener_carpetas_configuradas(
+            # copia para que el vigilante no se vea afectado si luego cambias la configuración
+            [(n, list(exts)) for n, exts in self.carpetas_personalizadas],
+            {
+                'Music': self.entrada_musica.value,
+                'Photos': self.entrada_fotos.value,
+                'Docs': self.entrada_documentos.value,
+                'Videos': self.entrada_videos.value,
+            },
+        )
+        try:
+            self.vigilante = Vigilante(
+                carpeta,
+                carpetas_configuradas,
+                al_organizar=self._al_vigilante_organizar,
+                al_error=self._al_vigilante_error,
+            )
+            self.vigilante.iniciar(organizar_existentes=bool(self.checkbox_vigilante_existentes.value))
+        except Exception as ex:
+            logger.error(f"No se pudo iniciar el modo vigilante: {ex}")
+            self._mostrar_snackbar(f"No se pudo iniciar el modo vigilante: {ex}")
+            self.vigilante = None
+            return
+
+        self.boton_vigilante.text = "Desactivar Modo Vigilante"
+        self.boton_vigilante.icon = ft.Icons.VISIBILITY_OFF
+        self.entrada_ruta_vigilante.disabled = True
+        self.boton_seleccionar_vigilante.disabled = True
+        self.texto_estado_vigilante.value = f"👁️ Vigilando: {carpeta}"
+        self.lista_actividad_vigilante.controls.clear()
+        self.pagina.update()
+
+    def _anadir_actividad_vigilante(self, control: ft.Control):
+        self.lista_actividad_vigilante.controls.append(control)
+        if len(self.lista_actividad_vigilante.controls) > 200:
+            del self.lista_actividad_vigilante.controls[0]
+        self.pagina.update()
+
+    def _al_vigilante_organizar(self, nombre_archivo: str, carpeta_destino: str):
+        hora = datetime.now().strftime("%H:%M:%S")
+        self._anadir_actividad_vigilante(ft.Text(f"{hora}  {nombre_archivo}  →  {carpeta_destino}"))
+
+    def _al_vigilante_error(self, mensaje: str):
+        hora = datetime.now().strftime("%H:%M:%S")
+        self._anadir_actividad_vigilante(ft.Text(f"{hora}  ⚠ {mensaje}", color=ft.Colors.ERROR))
 
     # --- Métodos de Actualización de UI y Utilidades ---
     def _actualizar_progreso_organizacion(self, actual, total):

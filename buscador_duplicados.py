@@ -5,6 +5,11 @@ import logging
 
 from config import LOG_FILE_PATH
 
+try:
+    from send2trash import send2trash
+except ImportError:  # pragma: no cover
+    send2trash = None
+
 logger = logging.getLogger(__name__)
 
 async def calcular_hash_archivo(ruta_archivo, tam_bloque=65536):
@@ -74,8 +79,9 @@ async def encontrar_archivos_duplicados(directorio: str, en_progreso=None):
 
 def eliminar_archivos(rutas_archivos: list[str]) -> int:
     """
-    Elimina los archivos especificados.
-    
+    Envía los archivos especificados a la Papelera de reciclaje (se pueden recuperar).
+    Si send2trash no está instalado, los elimina definitivamente.
+
     Args:
         rutas_archivos (list[str]): Una lista de rutas de archivos a eliminar.
     Returns:
@@ -85,8 +91,12 @@ def eliminar_archivos(rutas_archivos: list[str]) -> int:
     for ruta in rutas_archivos:
         if os.path.exists(ruta):
             try:
-                os.remove(ruta)
-                logger.info(f"Archivo eliminado: {ruta}")
+                if send2trash is not None:
+                    send2trash(os.path.abspath(ruta))
+                    logger.info(f"Archivo enviado a la papelera: {ruta}")
+                else:
+                    os.remove(ruta)
+                    logger.info(f"Archivo eliminado: {ruta}")
                 contador_eliminados += 1
             except OSError as e:
                 logger.error(f"Error al eliminar {ruta}: {e}")

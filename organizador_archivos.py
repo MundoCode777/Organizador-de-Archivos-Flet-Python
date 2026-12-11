@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import os
 import shutil
 import logging
@@ -8,6 +10,7 @@ import io
 import base64
 
 from config import DEFAULT_FOLDERS, LOG_FILE_PATH
+from historial import ruta_unica, registrar_operacion
 
 logger = logging.getLogger(__name__)
 
@@ -51,23 +54,37 @@ def obtener_carpetas_configuradas(carpetas_personalizadas: list[tuple[str, list[
     carpetas_finales["Otros"] = []
     return carpetas_finales
 
-def crear_directorios_destino(directorio_base: str, carpetas: dict):
+def crear_directorios_destino(directorio_base: str, carpetas: dict) -> list[str]:
     """
     Crea directorios de destino si no existen.
     Args:
         directorio_base (str): El directorio raíz donde se crearán las carpetas.
         carpetas (dict): Un diccionario de nombres de carpetas y sus extensiones.
+    Returns:
+        list[str]: Las carpetas que no existían y fueron creadas (para poder deshacer).
     """
+    creadas = []
     for carpeta in carpetas.keys():
         ruta_carpeta = os.path.join(directorio_base, carpeta)
         try:
-            os.makedirs(ruta_carpeta, exist_ok=True)
-            logger.info(f"Directorio creado: {ruta_carpeta}")
+            if not os.path.isdir(ruta_carpeta):
+                os.makedirs(ruta_carpeta, exist_ok=True)
+                creadas.append(ruta_carpeta)
+                logger.info(f"Directorio creado: {ruta_carpeta}")
         except OSError as e:
             logger.error(f"Error al crear el directorio {ruta_carpeta}: {e}")
             raise
+    return creadas
 
-def mover_archivo_unico(ruta_archivo: str, directorio_base_destino: str, carpetas: dict):
+def carpeta_para_archivo(nombre_archivo: str, carpetas: dict) -> str:
+    """Devuelve el nombre de la carpeta de categoría que corresponde a un archivo según su extensión."""
+    extension_archivo = nombre_archivo.split('.')[-1].lower() if '.' in nombre_archivo else ''
+    for carpeta, exts in carpetas.items():
+        if extension_archivo in exts:
+            return carpeta
+    return "Otros"
+
+def mover_archivo_unico(ruta_archivo: str, directorio_base_destino: str, carpetas: dict, movimientos: list | None = None):
     """
     Mueve un solo archivo a su carpeta de categoría designada.
     Si ninguna categoría coincide, mueve el archivo a la carpeta "Otros".
@@ -76,22 +93,21 @@ def mover_archivo_unico(ruta_archivo: str, directorio_base_destino: str, carpeta
         ruta_archivo (str): La ruta completa del archivo a mover.
         directorio_base_destino (str): El directorio base donde se encuentran las carpetas de destino.
         carpetas (dict): El diccionario que mapea nombres de carpetas a extensiones.
+        movimientos (list, optional): Si se pasa, se añade (origen, destino) al mover (para Deshacer).
     Returns:
         bool: True si el archivo fue movido exitosamente, False en caso contrario.
     """
     nombre_archivo = os.path.basename(ruta_archivo)
-    extension_archivo = nombre_archivo.split('.')[-1].lower() if '.' in nombre_archivo else ''
-    nombre_carpeta_destino = "Otros"
+    nombre_carpeta_destino = carpeta_para_archivo(nombre_archivo, carpetas)
 
-    for carpeta, exts in carpetas.items():
-        if extension_archivo in exts:
-            nombre_carpeta_destino = carpeta
-            break
+    # ruta_unica evita sobrescribir un archivo con el mismo nombre en la carpeta destino
+    ruta_destino = ruta_unica(os.path.join(directorio_base_destino, nombre_carpeta_destino, nombre_archivo))
 
-    ruta_destino = os.path.join(directorio_base_destino, nombre_carpeta_destino, nombre_archivo)
-    
     try:
+        os.makedirs(os.path.dirname(ruta_destino), exist_ok=True)
         shutil.move(ruta_archivo, ruta_destino)
+        if movimientos is not None:
+            movimientos.append((ruta_archivo, ruta_destino))
         logger.info(f"Movido '{nombre_archivo}' a '{nombre_carpeta_destino}'")
         return True
     except shutil.Error as e:
@@ -117,7 +133,7 @@ def organizar_archivos_en_directorio(dir_origen: str, carpetas: dict, en_progres
         int: Número de archivos organizados.
     """
     try:
-        crear_directorios_destino(dir_origen, carpetas)
+        carpetas_creadas = crear_directorios_destino(dir_origen, carpetas)
     except Exception as e:
         logger.error(f"Falló la creación de directorios de destino: {e}")
         raise
@@ -125,15 +141,32 @@ def organizar_archivos_en_directorio(dir_origen: str, carpetas: dict, en_progres
     archivos_a_procesar = [f for f in os.listdir(dir_origen) if os.path.isfile(os.path.join(dir_origen, f))]
     total_archivos = len(archivos_a_procesar)
     logger.info(f"Iniciando organización de {total_archivos} archivos en {dir_origen}")
-    
+
     contador_organizados = 0
-    for i, nombre_archivo in enumerate(archivos_a_procesar):
-        ruta_archivo = os.path.join(dir_origen, nombre_archivo)
-        if mover_archivo_unico(ruta_archivo, dir_origen, carpetas):
-            contador_organizados += 1
-        if en_progreso:
-            en_progreso((i + 1), total_archivos)
-            
+    movimientos: list[tuple[str, str]] = []
+    try:
+        for i, nombre_archivo in enumerate(archivos_a_procesar):
+            ruta_archivo = os.path.join(dir_origen, nombre_archivo)
+            if mover_archivo_unico(ruta_archivo, dir_origen, carpetas, movimientos):
+                contador_organizados += 1
+            if en_progreso:
+                en_progreso((i + 1), total_archivos)
+    finally:
+        # Se registra aunque el proceso se interrumpa, para poder deshacer lo ya movido
+        registrar_operacion(
+            "organizar",
+            f"Organizar {contador_organizados} archivos en {dir_origen}",
+            movimientos,
+            carpetas_creadas,
+        )
+        if not movimientos:
+            # Nada se movió: quitar las carpetas vacías recién creadas
+            for carpeta in carpetas_creadas:
+                try:
+                    os.rmdir(carpeta)
+                except OSError:
+                    pass
+
     logger.info("Organización de archivos completada.")
     return contador_organizados
 
