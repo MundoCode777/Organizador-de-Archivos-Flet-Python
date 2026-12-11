@@ -60,6 +60,21 @@ class VistaOrganizar(Vista):
         self.chips = ft.Row(wrap=True, spacing=8, run_spacing=8)
         self._pintar_chips()
 
+        # Reglas por nombre: "si el nombre contiene X -> carpeta Y"
+        self.campo_regla_texto = ft.TextField(label="Si el nombre contiene", hint_text="factura",
+                                              dense=True, border_radius=10, width=220)
+        self.campo_regla_carpeta = ft.TextField(label="Mover a la carpeta", hint_text="Facturas",
+                                                dense=True, border_radius=10, expand=True,
+                                                on_submit=self._anadir_regla)
+        self.chips_reglas = ft.Row(wrap=True, spacing=8, run_spacing=8)
+        self._pintar_reglas()
+
+        self.switch_fecha = ft.Switch(
+            label="Crear subcarpetas por año y mes (ej. Fotos/2026/12)",
+            value=bool(ajustes.get("por_fecha")),
+            on_change=lambda e: self.app.ajustes.set("por_fecha", bool(e.control.value)),
+        )
+
         self.boton_organizar = ft.FilledButton("Organizar ahora", icon=ft.Icons.AUTO_AWESOME,
                                                on_click=self._organizar, height=44)
         self.boton_deshacer = ft.OutlinedButton("Deshacer última operación", icon=ft.Icons.UNDO,
@@ -83,6 +98,14 @@ class VistaOrganizar(Vista):
                         ft.FilledTonalButton("Añadir", icon=ft.Icons.ADD, on_click=self._anadir_personalizada),
                     ], spacing=10),
                     self.chips,
+                    ft.Text("Reglas por nombre (tienen prioridad sobre la extensión)", size=13,
+                            color=tema.TEXTO_SECUNDARIO),
+                    ft.Row([
+                        self.campo_regla_texto, self.campo_regla_carpeta,
+                        ft.FilledTonalButton("Añadir regla", icon=ft.Icons.RULE, on_click=self._anadir_regla),
+                    ], spacing=10),
+                    self.chips_reglas,
+                    self.switch_fecha,
                 ],
                 "2. Ajusta las carpetas (opcional)", ft.Icons.TUNE,
             ),
@@ -104,6 +127,44 @@ class VistaOrganizar(Vista):
             self.app.ajustes.carpetas_personalizadas,
             dict(self.app.ajustes.get("carpetas_defecto")),
         )
+
+    def opciones(self) -> dict:
+        """Toda la configuración de organización (carpetas, reglas y fecha). La usa también el vigilante."""
+        return {
+            "carpetas": self.carpetas_configuradas(),
+            "reglas": [list(r) for r in self.app.ajustes.get("reglas")],
+            "por_fecha": bool(self.app.ajustes.get("por_fecha")),
+        }
+
+    def _pintar_reglas(self):
+        self.chips_reglas.controls.clear()
+        for texto, carpeta in self.app.ajustes.get("reglas"):
+            self.chips_reglas.controls.append(
+                ft.Chip(
+                    label=ft.Text(f"«{texto}» → {carpeta}"),
+                    leading=ft.Icon(ft.Icons.RULE, size=18),
+                    on_delete=lambda e, t=texto: self._quitar_regla(t),
+                )
+            )
+
+    def _anadir_regla(self, e):
+        texto = (self.campo_regla_texto.value or "").strip()
+        carpeta = (self.campo_regla_carpeta.value or "").strip()
+        if not texto or not carpeta:
+            self.notificar("Escribe el texto a buscar en el nombre y la carpeta de destino.", "aviso")
+            return
+        reglas = [r for r in self.app.ajustes.get("reglas") if r[0].lower() != texto.lower()]
+        reglas.append([texto, carpeta])
+        self.app.ajustes.set("reglas", reglas)
+        self.campo_regla_texto.value = self.campo_regla_carpeta.value = ""
+        self._pintar_reglas()
+        self.actualizar()
+        self.notificar(f"Regla añadida: archivos con «{texto}» irán a '{carpeta}'.", "ok")
+
+    def _quitar_regla(self, texto: str):
+        self.app.ajustes.set("reglas", [r for r in self.app.ajustes.get("reglas") if r[0] != texto])
+        self._pintar_reglas()
+        self.actualizar()
 
     def _guardar_nombres(self, e=None):
         nombres = {}
@@ -157,8 +218,10 @@ class VistaOrganizar(Vista):
         self.estado.mostrar("Organizando archivos...", "trabajando", actualizar=False)
         self.actualizar()
         try:
+            op = self.opciones()
             total = await asyncio.to_thread(
-                organizar_archivos_en_directorio, carpeta, self.carpetas_configuradas(), self._progreso
+                organizar_archivos_en_directorio, carpeta, op["carpetas"], self._progreso,
+                op["reglas"], op["por_fecha"],
             )
             self.estado.mostrar(f"Listo: {total} archivos organizados.", "ok", actualizar=False)
             self.notificar(f"{total} archivos organizados. Puedes deshacerlo cuando quieras.", "ok")

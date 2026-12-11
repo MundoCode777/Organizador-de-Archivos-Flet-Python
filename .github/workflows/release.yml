@@ -1,0 +1,46 @@
+name: Publicar versión
+
+# Se ejecuta al subir una etiqueta de versión, por ejemplo:
+#   git tag v2.0.0 && git push origin v2.0.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  exe-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt pyinstaller flet-cli==0.28.3 flet-desktop==0.28.3
+      - name: Pruebas
+        run: python -m pytest -q
+      - name: Generar el .exe
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: python crear_exe.py
+      - name: Notas de la versión (desde CHANGELOG.md)
+        shell: python
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          import os, re
+          version = os.environ["VERSION"].lstrip("v")
+          texto = open("CHANGELOG.md", encoding="utf-8").read()
+          m = re.search(rf"^## \[?v?{re.escape(version)}\]?.*?$(.*?)(?=^## |\Z)", texto, re.S | re.M)
+          notas = m.group(1).strip() if m else "Consulta CHANGELOG.md"
+          notas += "\n\n**Descarga** el archivo `.exe` de abajo, ábrelo y listo (no necesitas instalar Python ni FFmpeg)."
+          open("notas_version.md", "w", encoding="utf-8").write(notas)
+      - name: Crear la Release con el .exe
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Administrador de Archivos Inteligente ${{ github.ref_name }}
+          body_path: notas_version.md
+          files: dist/*.exe

@@ -17,8 +17,8 @@ import logging
 import threading
 
 from .config import EXTENSIONES_TEMPORALES
-from .historial import ruta_unica, registrar_operacion, agregar_movimiento
-from .organizador_archivos import carpeta_para_archivo
+from .historial import registrar_operacion, agregar_movimiento, crear_directorio_registrado
+from .organizador_archivos import ruta_destino
 
 try:
     from watchdog.observers import Observer
@@ -101,13 +101,16 @@ class Vigilante:
     `al_organizar(nombre_archivo, carpeta_destino)` se llama cada vez que se mueve un archivo.
     """
 
-    def __init__(self, carpeta: str, carpetas: dict, al_organizar=None, al_error=None):
+    def __init__(self, carpeta: str, carpetas: dict, al_organizar=None, al_error=None,
+                 reglas: list | None = None, por_fecha: bool = False):
         if Observer is None:
             raise RuntimeError("Falta la librería 'watchdog'. Instálala con: pip install watchdog")
         if not os.path.isdir(carpeta):
             raise ValueError(f"La carpeta no existe: {carpeta}")
         self.carpeta = os.path.abspath(carpeta)
         self.carpetas = carpetas
+        self.reglas = reglas or []
+        self.por_fecha = por_fecha
         self.al_organizar = al_organizar
         self.al_error = al_error
         self._cola: queue.Queue = queue.Queue()
@@ -175,11 +178,8 @@ class Vigilante:
         if not _esperar_archivo_completo(ruta, self._detener):
             return
         nombre = os.path.basename(ruta)
-        carpeta_destino = carpeta_para_archivo(nombre, self.carpetas)
-        dir_destino = os.path.join(self.carpeta, carpeta_destino)
-        creada = not os.path.isdir(dir_destino)
-        os.makedirs(dir_destino, exist_ok=True)
-        destino = ruta_unica(os.path.join(dir_destino, nombre))
+        carpeta_destino, destino = ruta_destino(ruta, self.carpeta, self.carpetas, self.reglas, self.por_fecha)
+        creada = crear_directorio_registrado(os.path.dirname(destino))
         shutil.move(ruta, destino)
         self.contador += 1
         logger.info(f"Modo vigilante: '{nombre}' -> '{carpeta_destino}'")
@@ -190,10 +190,10 @@ class Vigilante:
                 "vigilante",
                 f"Modo vigilante en {self.carpeta}",
                 [(ruta, destino)],
-                [dir_destino] if creada else [],
+                [creada] if creada else [],
             )
         else:
-            agregar_movimiento(self._op_id, ruta, destino, dir_destino if creada else None)
+            agregar_movimiento(self._op_id, ruta, destino, creada)
 
         if self.al_organizar:
             self.al_organizar(nombre, carpeta_destino)

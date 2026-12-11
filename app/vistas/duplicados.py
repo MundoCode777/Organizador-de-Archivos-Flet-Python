@@ -85,9 +85,6 @@ class VistaDuplicados(Vista):
         return "similares" in (self.modo.selected or set())
 
     def _cambiar_modo(self, e):
-        if self._modo_similares and not duplicados_similares.disponible():
-            self.notificar("Falta la librería 'imagehash' (pip install imagehash).", "error")
-            self.modo.selected = {"exactos"}
         self.fila_sensibilidad.visible = self._modo_similares
         self.boton_buscar.text = "Buscar fotos parecidas" if self._modo_similares else "Buscar duplicados"
         self._limpiar_resultados("Elige una carpeta y pulsa 'Buscar'.")

@@ -10,6 +10,7 @@ import flet as ft
 from app.componentes import SelectorCarpeta, TextoEstado, tarjeta, desplegable
 from app.vistas.base import Vista
 from core.audio import extraer_audio_videos, validar_parametros_extraccion, verificar_ffmpeg
+from core.ffmpeg import origen_ffmpeg
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +33,7 @@ class VistaAudio(Vista):
         self.boton = ft.FilledButton("Extraer audio", icon=ft.Icons.PLAY_ARROW, on_click=self._extraer,
                                      disabled=not self.ffmpeg_ok, height=44)
         self.progreso = ft.ProgressBar(visible=False, border_radius=4)
-        self.estado = TextoEstado()
+        self.estado = TextoEstado(f"FFmpeg: {origen_ffmpeg()}." if self.ffmpeg_ok else "")
 
         bloques = []
         if not self.ffmpeg_ok:
@@ -41,9 +42,9 @@ class VistaAudio(Vista):
                     content=ft.Row(
                         [
                             ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, color=ft.Colors.ON_ERROR_CONTAINER),
-                            ft.Text("FFmpeg no está instalado. Instálalo y reinicia la app para usar esta función.",
+                            ft.Text("No se encontró FFmpeg. Ejecuta 'pip install -r requirements.txt' "
+                                    "(incluye FFmpeg) y reinicia la app.",
                                     color=ft.Colors.ON_ERROR_CONTAINER, expand=True),
-                            ft.TextButton("Descargar FFmpeg", url="https://ffmpeg.org/download.html"),
                         ],
                         spacing=10,
                     ),

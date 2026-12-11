@@ -5,14 +5,17 @@
 # 📁 Administrador de Archivos Inteligente
 
 **Ordena tu PC en una sola app de escritorio, sin miedo a romper nada.**
-Organiza automáticamente tu carpeta de Descargas, encuentra fotos repetidas, renombra en lote, une PDFs y más. Y si algo no te gusta: **Deshacer**.
+Organiza solo tu carpeta de Descargas, encuentra fotos repetidas, renombra en lote, une PDFs y más. Y si algo no te gusta: **Deshacer**.
 
-[![Python](https://img.shields.io/badge/Python-3.9%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Flet](https://img.shields.io/badge/Flet-UI-purple?style=for-the-badge)](https://flet.dev/)
-[![Windows](https://img.shields.io/badge/Windows-.exe-0078D6?style=for-the-badge&logo=windows&logoColor=white)](../../releases)
+[![Descargar](https://img.shields.io/github/v/release/MundoCode777/Organizador-de-Archivos-Flet-Python?label=Descargar%20.exe&style=for-the-badge&logo=windows&logoColor=white&color=0078D6)](../../releases/latest)
+[![Pruebas](https://img.shields.io/github/actions/workflow/status/MundoCode777/Organizador-de-Archivos-Flet-Python/pruebas.yml?branch=master&label=pruebas&style=for-the-badge&logo=github)](../../actions/workflows/pruebas.yml)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Flet](https://img.shields.io/badge/Flet-0.28-purple?style=for-the-badge)](https://flet.dev/)
 [![License](https://img.shields.io/badge/License-Proprietary-red?style=for-the-badge&logo=lock&logoColor=white)](./LICENSE)
 
-[Descargar](#-descarga-rápida-windows) · [Características](#-características) · [Instalación](#%EF%B8%8F-instalación-desde-el-código) · [English](#-english)
+[Descargar](#%EF%B8%8F-descarga-rápida-windows) · [Características](#-características) · [Instalación](#%EF%B8%8F-instalación-desde-el-código) · [Novedades](CHANGELOG.md) · [English](#-english)
+
+<img src="docs/demo.gif" alt="Demostración de la app" width="820">
 
 </div>
 
@@ -30,7 +33,10 @@ Organiza automáticamente tu carpeta de Descargas, encuentra fotos repetidas, re
 
 ## ⬇️ Descarga rápida (Windows)
 
-¿No quieres instalar Python? Descarga el ejecutable desde la sección **[Releases](../../releases)**, ábrelo y listo.
+1. Ve a **[Releases](../../releases/latest)** y descarga `Administrador de Archivos Inteligente.exe`.
+2. Ábrelo. **No necesitas instalar Python ni FFmpeg**: todo va incluido.
+
+> Windows SmartScreen puede avisar porque el ejecutable no está firmado: pulsa *Más información → Ejecutar de todas formas*.
 
 ---
 
@@ -41,9 +47,11 @@ Organiza automáticamente tu carpeta de Descargas, encuentra fotos repetidas, re
 | | |
 |---|---|
 | ↩️ **Deshacer todo** | Cada organización, renombrado o acción del Modo Vigilante queda en un **Historial**. Un clic y los archivos vuelven exactamente a donde estaban. |
-| 👁️ **Modo Vigilante** | Activa la vigilancia sobre *Descargas* (o cualquier carpeta) y cada archivo nuevo se organiza solo, en cuanto termina de descargarse. |
-| 🖼️ **Fotos parecidas** | No solo duplicados exactos: encuentra ráfagas, capturas repetidas y la misma foto redimensionada o recomprimida, con miniaturas para comparar. Sugiere conservar la de mejor calidad. |
-| 🗑️ **Borrado seguro** | Los duplicados se envían a la **Papelera de reciclaje**, nunca se borran para siempre. |
+| 👁️ **Modo Vigilante** | Vigila *Descargas* (y las carpetas que quieras) y organiza cada archivo nuevo en cuanto termina de descargarse. Sigue funcionando **en la bandeja del sistema** con la ventana cerrada, te **avisa con notificaciones** y puede **iniciarse con Windows**. |
+| 🏷️ **Reglas por nombre** | «Si el nombre contiene *factura* → carpeta *Facturas*». Tienen prioridad sobre la extensión. |
+| 📅 **Carpetas por fecha** | Opcional: `Fotos/2026/12`, `Documentos/2025/03`… |
+| 🖼️ **Fotos parecidas** | No solo duplicados exactos: encuentra ráfagas, capturas repetidas y la misma foto redimensionada o recomprimida, con miniaturas. Sugiere conservar la de mejor calidad. |
+| 🗑️ **Borrado seguro** | Los duplicados van a la **Papelera de reciclaje** y se pide confirmación. |
 | 🛡️ **Nunca sobrescribe** | Si ya existe un archivo con el mismo nombre en el destino, se guarda como `nombre (1).ext`. |
 | 🌙 **Modo oscuro** | Diseño moderno (Material 3) con modo claro y oscuro; recuerda tu elección y tu configuración. |
 
@@ -51,21 +59,20 @@ Organiza automáticamente tu carpeta de Descargas, encuentra fotos repetidas, re
 
 | Herramienta | Qué hace |
 |---|---|
-| 🗂️ **Organizar archivos** | Clasifica archivos en carpetas (Música, Fotos, Documentos, Videos o categorías personalizadas) según su extensión, y muestra un resumen con gráfico de distribución. |
-| 👁️ **Modo Vigilante** | Organiza automáticamente los archivos nuevos que llegan a una carpeta. |
-| 🧹 **Eliminar duplicados** | Encuentra archivos idénticos (por hash) o **fotos parecidas** y te deja elegir cuáles enviar a la papelera. |
-| 📐 **Redimensionar imágenes** | Cambia el tamaño de lotes de imágenes por ancho/alto en píxeles o por porcentaje. |
-| 🔄 **Convertir imágenes** | Convierte carpetas completas entre PNG, JPEG, GIF, BMP y WebP. |
-| ✏️ **Renombrar archivos** | Renombrado masivo con prefijo, sufijo y numeración, con **previsualización** antes de aplicar. |
-| 📑 **Fusionar PDFs** | Une varios PDFs en un único documento. |
-| 🎵 **Extraer audio** | Saca el audio de tus videos en MP3, WAV, FLAC o AAC (requiere [FFmpeg](https://ffmpeg.org/download.html)). |
-| 🕘 **Historial** | Lista de operaciones con botón **Deshacer** para cada una. |
+| 🗂️ **Organizar** | Clasifica archivos en carpetas (Música, Fotos, Documentos, Videos, personalizadas o por reglas) y muestra cuánto ocupa cada tipo. |
+| 👁️ **Vigilante** | Organiza automáticamente los archivos nuevos de una o varias carpetas. |
+| 🧹 **Duplicados** | Archivos idénticos (SHA-256) o **fotos parecidas**; elige cuáles enviar a la papelera. |
+| 🖼️ **Imágenes** | Redimensiona (px o %) o convierte entre PNG, JPEG, WebP, GIF y BMP por lotes. |
+| ✏️ **Renombrar** | Prefijo, sufijo y numeración, con **vista previa en vivo**. |
+| 📑 **PDFs** | Une varios PDFs en uno, eligiendo el orden. |
+| 🎵 **Audio** | Extrae el audio de tus videos en MP3, WAV, FLAC o AAC. **FFmpeg incluido**, sin configurar nada. |
+| 🕘 **Historial** | Todas las operaciones con su botón **Deshacer**. |
 
 ---
 
 ## 🛠️ Instalación desde el código
 
-Requisitos: **Python 3.9 o superior**. Para extraer audio, además, **FFmpeg** instalado y en el PATH.
+Requisitos: **Python 3.10 o superior** (probado con 3.12).
 
 ```bash
 git clone https://github.com/MundoCode777/Organizador-de-Archivos-Flet-Python.git
@@ -74,7 +81,22 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Se abrirá la ventana de la aplicación con todas las herramientas en el menú lateral.
+`requirements.txt` ya incluye FFmpeg (paquete `imageio-ffmpeg`), así que el audio funciona sin tocar el PATH. Si tienes FFmpeg instalado en tu PC, la app usa el tuyo.
+
+### 🧪 Pruebas
+
+```bash
+python -m pytest
+```
+
+### 📦 Crear el `.exe`
+
+```bash
+pip install pyinstaller flet-cli==0.28.3
+python crear_exe.py        # genera dist/Administrador de Archivos Inteligente.exe
+```
+
+Al publicar una etiqueta (`git tag v2.1.0 && git push origin v2.1.0`), **GitHub Actions** ejecuta las pruebas, genera el `.exe` y crea la Release automáticamente con las notas del [CHANGELOG](CHANGELOG.md).
 
 ---
 
@@ -83,81 +105,77 @@ Se abrirá la ventana de la aplicación con todas las herramientas en el menú l
 <details>
 <summary><b>🗂️ Organizar archivos</b></summary>
 
-- **Ruta de origen:** selecciona la carpeta que deseas organizar.
-- **Carpetas por defecto:** puedes cambiar sus nombres (Música, Fotos, Documentos, Videos).
-- **Carpetas personalizadas:** escribe un nombre y extensiones separadas por comas (ej. `zip,rar,7z` → "Comprimidos") y pulsa **Añadir personalizada**.
-- Pulsa **Organizar archivos**. Verás un resumen y un gráfico de distribución.
-- ¿No era lo que querías? Pulsa **Deshacer última operación**.
+- **1. Elige la carpeta** que quieres ordenar.
+- **2. Ajusta (opcional):**
+  - Cambia los nombres de las carpetas (Música, Fotos, Documentos, Videos).
+  - **Carpetas personalizadas:** nombre + extensiones (ej. `Comprimidos` → `zip, rar, 7z`).
+  - **Reglas por nombre:** ej. si contiene `factura` → `Facturas`.
+  - **Subcarpetas por año y mes.**
+- **3. Organiza.** Verás cuánto espacio ocupa cada tipo de archivo.
+- ¿No era lo que querías? **Deshacer última operación**.
+
+Todo se guarda y lo usa también el Modo Vigilante.
 </details>
 
 <details>
 <summary><b>👁️ Modo Vigilante</b></summary>
 
-- Por defecto vigila tu carpeta **Descargas** (puedes elegir otra).
-- Usa las mismas carpetas que configuraste en *Organizar archivos*.
-- Marca *Organizar también los archivos que ya están* si quieres ordenar lo existente al activarlo.
-- Pulsa **Activar Modo Vigilante**. En *Actividad* verás cada archivo que se organiza.
+- Añade las carpetas a vigilar (por defecto *Descargas*).
+- Activa el interruptor. En *Actividad* verás cada archivo que se organiza.
 - Ignora las descargas a medias (`.crdownload`, `.part`, …) y espera a que terminen.
-- Todo lo que mueve se puede deshacer desde **Historial** (desactiva el vigilante antes).
+- **Segundo plano:**
+  - *Notificaciones de Windows* al mover cada archivo.
+  - *Al cerrar la ventana, seguir vigilando en la bandeja*: el icono junto al reloj tiene **Abrir · Pausar/Reanudar · Salir**.
+  - *Activar la vigilancia al abrir la app.*
+  - *Iniciar con Windows*: arranca minimizada y vigilando (se puede quitar cuando quieras).
+- Todo lo que mueve se puede deshacer desde **Historial** (pausa la vigilancia antes).
 </details>
 
 <details>
-<summary><b>🧹 Eliminar duplicados y fotos parecidas</b></summary>
+<summary><b>🧹 Duplicados y fotos parecidas</b></summary>
 
-- Elige la carpeta y el **modo de búsqueda**:
-  - **Archivos idénticos:** compara el contenido exacto (hash SHA-256).
-  - **Fotos parecidas:** compara cómo se *ven* las imágenes. Ajusta la **sensibilidad** (3 = recomendada).
-- Se listan los grupos. El primero se conserva (en fotos parecidas, el de mayor resolución) y los demás se marcan.
+- Elige la carpeta y el modo:
+  - **Archivos idénticos:** compara el contenido exacto (SHA-256).
+  - **Fotos parecidas:** compara cómo se *ven* las imágenes (hash perceptual). Ajusta la **sensibilidad** (3 = recomendada).
+- El primero de cada grupo se conserva (en fotos, el de mayor resolución) y los demás se marcan.
 - Revisa las casillas y pulsa **Enviar seleccionados a la papelera**.
 </details>
 
 <details>
-<summary><b>📐 Redimensionar imágenes</b></summary>
+<summary><b>🖼️ Imágenes</b></summary>
 
-- Selecciona la carpeta de origen y la de destino.
-- Indica **ancho**, **alto** o **porcentaje** (basta con uno).
-- Pulsa **Redimensionar imágenes**.
+- Elige la carpeta con las imágenes y dónde guardar el resultado.
+- **Redimensionar:** ancho, alto o porcentaje (basta con uno).
+- **Convertir formato:** PNG, JPEG, WebP, GIF o BMP.
 </details>
 
 <details>
-<summary><b>🔄 Convertir imágenes</b></summary>
+<summary><b>✏️ Renombrar</b></summary>
 
-- Selecciona la carpeta de origen y la de destino.
-- Elige el formato de destino (`png`, `jpeg`, `webp`…).
-- Pulsa **Convertir imágenes**.
+- Elige la carpeta, escribe prefijo, sufijo y número inicial: la vista previa se actualiza al instante.
+- Pulsa **Renombrar**. Se puede deshacer desde *Historial*.
 </details>
 
 <details>
-<summary><b>✏️ Renombrar archivos</b></summary>
+<summary><b>📑 PDFs</b></summary>
 
-- Selecciona la carpeta.
-- Añade prefijo y/o sufijo y el número de inicio (ej. `1` → `archivo_001.ext`).
-- Pulsa **Previsualizar renombrado** y, si te gusta, **Realizar renombrado**.
+- **Añadir PDFs**, ordénalos con ↑ ↓ y escribe el nombre del PDF final.
+- Se guarda en la carpeta del primer PDF.
 </details>
 
 <details>
-<summary><b>📑 Fusionar PDFs</b></summary>
+<summary><b>🎵 Audio</b></summary>
 
-- Pulsa **Seleccionar PDFs para fusionar** y elige varios archivos.
-- Escribe el nombre del PDF de salida y pulsa **Fusionar PDFs**.
-- El resultado se guarda en la carpeta del primer PDF seleccionado.
+- Elige la carpeta de videos, dónde guardar el audio, el formato y la calidad.
+- FFmpeg viene incluido; la pantalla indica si usa el incluido o el de tu PC.
 </details>
 
 <details>
-<summary><b>🕘 Historial y Deshacer</b></summary>
+<summary><b>🕘 Historial</b></summary>
 
-- La sección **Historial** muestra las últimas 50 operaciones (organizar, renombrar y Modo Vigilante).
-- Pulsa **Deshacer** en cualquiera para devolver los archivos a su lugar.
+- Muestra las últimas 50 operaciones (organizar, renombrar y Modo Vigilante).
+- **Deshacer** devuelve los archivos a su lugar y quita las carpetas que quedaron vacías.
 - Si un archivo se movió o borró después, se omite y se te avisa; nunca se sobrescribe nada.
-- El historial se guarda en `~/.administrador_archivos/historial.json`.
-</details>
-
-<details>
-<summary><b>🎵 Extraer audio</b></summary>
-
-- Requiere **FFmpeg**. La app verifica automáticamente si está instalado.
-- Selecciona la carpeta de videos, la carpeta de destino y el formato de audio.
-- Pulsa **Extraer audio**.
 </details>
 
 ---
@@ -167,50 +185,55 @@ Se abrirá la ventana de la aplicación con todas las herramientas en el menú l
 ```
 .
 ├── main.py                       # Punto de entrada (solo arranca la app)
+├── crear_exe.py                  # Genera el .exe
 ├── core/                         # Lógica de cada herramienta, sin interfaz
 │   ├── config.py                 # Carpetas por defecto y rutas
-│   ├── organizador_archivos.py   # Organizar por tipo
+│   ├── organizador_archivos.py   # Organizar por tipo, reglas y fecha
 │   ├── vigilante.py              # Modo Vigilante (watchdog)
+│   ├── historial.py              # Historial de operaciones y Deshacer
 │   ├── buscador_duplicados.py    # Duplicados exactos (SHA-256) → Papelera
-│   ├── duplicados_similares.py   # Fotos parecidas (hash perceptual)
+│   ├── duplicados_similares.py   # Fotos parecidas (dHash con Pillow)
 │   ├── procesador_imagenes.py    # Redimensionar y convertir imágenes
 │   ├── renombrador_archivos.py   # Renombrado masivo
 │   ├── fusionador_pdfs.py        # Unir PDFs
-│   ├── audio.py                  # Extracción de audio con FFmpeg
-│   └── historial.py              # Historial de operaciones y Deshacer
+│   ├── audio.py                  # Extracción de audio
+│   ├── ffmpeg.py                 # Localiza FFmpeg automáticamente (o usa el incluido)
+│   └── inicio_windows.py         # Iniciar con Windows
 ├── app/                          # Interfaz gráfica (Flet)
-│   ├── app.py                    # Ventana, menú lateral y modo claro/oscuro
+│   ├── app.py                    # Ventana, menú lateral, modo claro/oscuro, cierre a la bandeja
 │   ├── tema.py                   # Colores y medidas (cambia COLOR_SEMILLA para recolorear todo)
 │   ├── componentes.py            # Piezas reutilizables: tarjetas, selector de carpeta, estados…
 │   ├── ajustes.py                # Preferencias que se guardan al cerrar
+│   ├── bandeja.py                # Icono de la bandeja del sistema y notificaciones
 │   └── vistas/                   # Una pantalla por archivo
-│       ├── organizar.py  vigilante.py  duplicados.py  imagenes.py
-│       └── renombrar.py  pdfs.py  audio.py  historial.py
+├── tests/                        # Pruebas automáticas (pytest)
+├── .github/workflows/            # Pruebas en cada push y Release automática
 └── assets/                       # Logo e icono
 ```
 
 ¿Quieres añadir una herramienta? Crea su lógica en `core/`, su pantalla en `app/vistas/` (heredando de `Vista`) y regístrala en `app/vistas/__init__.py`.
 
-Tus preferencias (tema, nombres de carpetas, carpetas personalizadas, carpeta vigilada) y el historial se guardan en `~/.administrador_archivos/`. Los registros de actividad, en `assets/file_manager.log`.
+Tus preferencias, el historial y el registro de actividad (`registro.log`) se guardan en `~/.administrador_archivos/`.
 
 ---
 
 ## 🌎 English
 
-**Smart File Manager** is a desktop app built with Python + Flet to keep your PC tidy, safely:
+**Smart File Manager** is a Windows desktop app (Python + Flet) to keep your PC tidy, safely:
 
 - ↩️ **Undo anything** – every organize/rename/watch action is logged and can be reverted with one click.
-- 👁️ **Watch mode** – auto-organizes new files in your Downloads folder as soon as they finish downloading.
-- 🖼️ **Similar photo finder** – finds near-duplicates (bursts, resized or recompressed copies) with thumbnails, not just exact copies.
+- 👁️ **Watch mode** – auto-organizes new files in Downloads (and any folders you add) as soon as they finish downloading. Keeps running in the **system tray**, shows **Windows notifications** and can **start with Windows**.
+- 🏷️ **Filename rules** (e.g. "invoice" → *Invoices*) and optional **year/month subfolders**.
+- 🖼️ **Similar photo finder** – near-duplicates (bursts, resized or recompressed copies) with thumbnails.
 - 🗑️ **Safe delete** – duplicates go to the Recycle Bin; files are never overwritten.
-- Plus: organizer by type (with charts), batch image resizer/converter, bulk renamer with preview, PDF merger and audio extraction (FFmpeg).
+- 🌙 Modern UI with **dark mode**. Plus batch image resize/convert, bulk renamer with live preview, PDF merger and audio extraction (**FFmpeg bundled**).
+
+Download the `.exe` from **[Releases](../../releases/latest)** (no Python or FFmpeg needed), or run from source:
 
 ```bash
 pip install -r requirements.txt
 python main.py
 ```
-
-Or grab the Windows `.exe` from **[Releases](../../releases)**.
 
 ---
 

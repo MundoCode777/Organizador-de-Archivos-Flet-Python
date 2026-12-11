@@ -1,10 +1,8 @@
 flet==0.28.3
-matplotlib==3.9.3
-numpy==2.1.3
-pytest==8.2.1
 Pillow
 PyPDF2
-# Nuevas funciones
-imagehash>=4.3      # Fotos parecidas
 watchdog>=4.0       # Modo Vigilante
 send2trash>=1.8     # Enviar duplicados a la Papelera
+pystray>=0.19       # Icono en la bandeja del sistema y notificaciones
+imageio-ffmpeg>=0.5 # FFmpeg incluido: el audio funciona sin instalar nada
+pytest>=8.0         # Pruebas automáticas (python -m pytest)

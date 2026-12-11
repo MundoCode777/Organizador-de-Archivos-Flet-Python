@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import List, Tuple, Optional
 import shutil
 
-#Libre de peso solo una funcion para poder verificar si ffmpeg esta instalado
+from .ffmpeg import ruta_ffmpeg
 
 logger = logging.getLogger(__name__)
 
@@ -13,69 +13,12 @@ logger = logging.getLogger(__name__)
 FORMATOS_AUDIO_SOPORTADOS = ['mp3', 'wav', 'flac', 'aac', 'ogg', 'm4a']
 
 def verificar_ffmpeg() -> bool:
-    """Verifica si FFmpeg está disponible de múltiples formas."""
-    print("Verificando FFmpeg...")
-    
-    # Método 1: Verificar con shutil.which
-    ffmpeg_path = shutil.which('ffmpeg')
-    if ffmpeg_path:
-        print(f"FFmpeg encontrado en: {ffmpeg_path}")
-        return True
-    
-    # Método 2: Buscar en rutas comunes de Windows
-    rutas_comunes = [
-        r"C:\ffmpeg\bin\ffmpeg.exe",
-        r"C:\Program Files\ffmpeg\bin\ffmpeg.exe",
-        r"C:\Program Files (x86)\ffmpeg\bin\ffmpeg.exe",
-        os.path.expanduser("~\\AppData\\Local\\ffmpeg\\bin\\ffmpeg.exe"),
-        "ffmpeg.exe"
-    ]
-    
-    for ruta in rutas_comunes:
-        if os.path.exists(ruta):
-            print(f"FFmpeg encontrado en: {ruta}")
-            return True
-    
-    # Método 3: Intentar ejecutar directamente
-    try:
-        resultado = subprocess.run(['ffmpeg', '-version'], 
-                                 capture_output=True, text=True, timeout=10,
-                                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
-        if resultado.returncode == 0:
-            print("FFmpeg ejecutable desde terminal")
-            return True
-    except Exception as e:
-        print(f"Error ejecutando ffmpeg: {e}")
-    
-    print("FFmpeg no encontrado")
-    print("Soluciones posibles:")
-    print("   1. Reinicia tu terminal/IDE")
-    print("   2. Agrega FFmpeg al PATH del sistema")
-    print("   3. Descarga FFmpeg portable")
-    
-    return False
+    """True si hay un FFmpeg utilizable (instalado o incluido con la app)."""
+    return ruta_ffmpeg() is not None
 
-def obtener_comando_ffmpeg():
-    """Obtiene el comando correcto para FFmpeg."""
-    # Buscar FFmpeg en diferentes ubicaciones
-    comandos_posibles = [
-        'ffmpeg',
-        'ffmpeg.exe',
-        r'C:\ffmpeg\bin\ffmpeg.exe',
-        r'C:\Program Files\ffmpeg\bin\ffmpeg.exe',
-    ]
-    
-    for comando in comandos_posibles:
-        try:
-            resultado = subprocess.run([comando, '-version'], 
-                                     capture_output=True, timeout=5,
-                                     creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
-            if resultado.returncode == 0:
-                return comando
-        except:
-            continue
-    
-    return 'ffmpeg'  # Fallback
+def obtener_comando_ffmpeg() -> str:
+    """Ruta del ejecutable de FFmpeg que se va a usar."""
+    return ruta_ffmpeg() or 'ffmpeg'
 
 def es_archivo_video_simple(ruta_archivo: str) -> bool:
     """
@@ -113,17 +56,17 @@ def obtener_todos_archivos_multimedia(directorio: str) -> List[str]:
     """
     videos_encontrados = []
     
-    print(f"\nBUSCANDO VIDEOS EN: {directorio}")
+    logger.info(f"\nBUSCANDO VIDEOS EN: {directorio}")
     
     try:
         # Verificar directorio
         if not os.path.exists(directorio):
-            print(f"ERROR: Directorio no existe: {directorio}")
+            logger.info(f"ERROR: Directorio no existe: {directorio}")
             return []
         
         # Obtener archivos
         archivos = os.listdir(directorio)
-        print(f"Total de archivos: {len(archivos)}")
+        logger.info(f"Total de archivos: {len(archivos)}")
         
         # Verificar FFmpeg
         ffmpeg_disponible = verificar_ffmpeg()
@@ -136,21 +79,21 @@ def obtener_todos_archivos_multimedia(directorio: str) -> List[str]:
                 tamaño_mb = os.path.getsize(ruta_completa) / (1024 * 1024)
                 extension = Path(archivo).suffix.lower()
                 
-                print(f"\nANALIZANDO: {archivo}")
-                print(f"   Extension: {extension if extension else 'Sin extension'}")
-                print(f"   Tamaño: {tamaño_mb:.1f} MB")
+                logger.info(f"\nANALIZANDO: {archivo}")
+                logger.info(f"   Extension: {extension if extension else 'Sin extension'}")
+                logger.info(f"   Tamaño: {tamaño_mb:.1f} MB")
                 
                 es_video = False
                 
                 # Método 1: Detección simple por extensión/tamaño
                 if es_archivo_video_simple(ruta_completa):
-                    print("   DETECTADO como video (metodo simple)")
+                    logger.info("   DETECTADO como video (metodo simple)")
                     es_video = True
                 
                 # Método 2: Verificar con FFmpeg si está disponible
                 elif ffmpeg_disponible:
                     try:
-                        print("   Verificando con FFmpeg...")
+                        logger.info("   Verificando con FFmpeg...")
                         comando = [
                             comando_ffmpeg, '-i', ruta_completa, '-t', '1', '-f', 'null', '-'
                         ]
@@ -161,39 +104,39 @@ def obtener_todos_archivos_multimedia(directorio: str) -> List[str]:
                         
                         # Si FFmpeg puede procesar el archivo, es multimedia
                         if 'Video:' in resultado.stderr or 'Audio:' in resultado.stderr:
-                            print("   CONFIRMADO como video (FFmpeg)")
+                            logger.info("   CONFIRMADO como video (FFmpeg)")
                             es_video = True
                         else:
-                            print("   No es video segun FFmpeg")
+                            logger.info("   No es video segun FFmpeg")
                     
                     except Exception as e:
-                        print(f"   Error con FFmpeg: {e}")
+                        logger.info(f"   Error con FFmpeg: {e}")
                         # Fallback al método simple
                         if es_archivo_video_simple(ruta_completa):
-                            print("   DETECTADO como video (metodo simple - fallback)")
+                            logger.info("   DETECTADO como video (metodo simple - fallback)")
                             es_video = True
                 
                 if es_video:
                     videos_encontrados.append(ruta_completa)
                 else:
-                    print("   No es video")
+                    logger.info("   No es video")
         
-        print(f"\nRESULTADO: {len(videos_encontrados)} videos encontrados")
+        logger.info(f"\nRESULTADO: {len(videos_encontrados)} videos encontrados")
         
         if videos_encontrados:
-            print("Videos detectados:")
+            logger.info("Videos detectados:")
             for video in videos_encontrados:
-                print(f"   - {os.path.basename(video)}")
+                logger.info(f"   - {os.path.basename(video)}")
         else:
-            print("NO SE ENCONTRARON VIDEOS")
-            print("Verificar:")
-            print("   - Que los archivos sean videos validos")
-            print("   - FFmpeg este instalado correctamente")
+            logger.info("NO SE ENCONTRARON VIDEOS")
+            logger.info("Verificar:")
+            logger.info("   - Que los archivos sean videos validos")
+            logger.info("   - FFmpeg este instalado correctamente")
         
         return videos_encontrados
         
     except Exception as e:
-        print(f"ERROR: {e}")
+        logger.info(f"ERROR: {e}")
         return []
 
 def obtener_archivos_video(directorio: str) -> List[str]:
@@ -206,10 +149,10 @@ def extraer_audio_individual(ruta_video: str, ruta_audio: str, formato_audio: st
     Extrae audio usando FFmpeg con manejo robusto.
     """
     try:
-        print(f"\nEXTRAYENDO AUDIO:")
-        print(f"Video: {os.path.basename(ruta_video)}")
-        print(f"Audio: {os.path.basename(ruta_audio)}")
-        print(f"Formato: {formato_audio}")
+        logger.info(f"\nEXTRAYENDO AUDIO:")
+        logger.info(f"Video: {os.path.basename(ruta_video)}")
+        logger.info(f"Audio: {os.path.basename(ruta_audio)}")
+        logger.info(f"Formato: {formato_audio}")
         
         # Obtener comando FFmpeg
         comando_ffmpeg = obtener_comando_ffmpeg()
@@ -238,7 +181,7 @@ def extraer_audio_individual(ruta_video: str, ruta_audio: str, formato_audio: st
         elif formato_audio == 'aac':
             comando[comando.index('-acodec') + 1] = 'aac'
         
-        print("Ejecutando FFmpeg...")
+        logger.info("Ejecutando FFmpeg...")
         
         # Ejecutar comando
         resultado = subprocess.run(comando, capture_output=True, text=True, 
@@ -249,21 +192,21 @@ def extraer_audio_individual(ruta_video: str, ruta_audio: str, formato_audio: st
             # Verificar archivo creado
             if os.path.exists(ruta_audio) and os.path.getsize(ruta_audio) > 0:
                 tamaño_audio = os.path.getsize(ruta_audio) / (1024 * 1024)
-                print(f"EXITO: Audio extraido ({tamaño_audio:.2f} MB)")
+                logger.info(f"EXITO: Audio extraido ({tamaño_audio:.2f} MB)")
                 return True
             else:
-                print("ERROR: Archivo no se creo")
+                logger.info("ERROR: Archivo no se creo")
                 return False
         else:
-            print(f"ERROR FFmpeg:")
-            print(f"   Stderr: {resultado.stderr[:200]}...")
+            logger.info(f"ERROR FFmpeg:")
+            logger.info(f"   Stderr: {resultado.stderr[:200]}...")
             return False
             
     except subprocess.TimeoutExpired:
-        print("ERROR: Timeout - archivo muy grande")
+        logger.info("ERROR: Timeout - archivo muy grande")
         return False
     except Exception as e:
-        print(f"ERROR: {e}")
+        logger.info(f"ERROR: {e}")
         return False
 
 def extraer_audio_videos(directorio_origen: str, directorio_destino: str, 
@@ -272,35 +215,35 @@ def extraer_audio_videos(directorio_origen: str, directorio_destino: str,
     """
     Extrae audio con manejo robusto de errores.
     """
-    print(f"\nINICIANDO EXTRACCION")
-    print(f"Origen: {directorio_origen}")
-    print(f"Destino: {directorio_destino}")
-    print(f"Formato: {formato_audio}")
+    logger.info(f"\nINICIANDO EXTRACCION")
+    logger.info(f"Origen: {directorio_origen}")
+    logger.info(f"Destino: {directorio_destino}")
+    logger.info(f"Formato: {formato_audio}")
     
     # Buscar videos (sin requerir FFmpeg estrictamente)
     archivos_video = obtener_todos_archivos_multimedia(directorio_origen)
     
     if not archivos_video:
-        print("NO SE ENCONTRARON VIDEOS")
+        logger.info("NO SE ENCONTRARON VIDEOS")
         return 0
     
     # Crear directorio destino
     try:
         os.makedirs(directorio_destino, exist_ok=True)
-        print(f"Directorio destino listo")
+        logger.info(f"Directorio destino listo")
     except Exception as e:
-        print(f"Error creando directorio: {e}")
+        logger.info(f"Error creando directorio: {e}")
         return 0
     
     # Procesar videos
     extraidos_exitosamente = 0
     total_archivos = len(archivos_video)
     
-    print(f"\nPROCESANDO {total_archivos} VIDEO(S)")
+    logger.info(f"\nPROCESANDO {total_archivos} VIDEO(S)")
     
     for indice, ruta_video in enumerate(archivos_video, 1):
         try:
-            print(f"\n[{indice}/{total_archivos}] Procesando:")
+            logger.info(f"\n[{indice}/{total_archivos}] Procesando:")
             
             # Generar nombre de audio
             nombre_base = Path(ruta_video).stem
@@ -313,20 +256,20 @@ def extraer_audio_videos(directorio_origen: str, directorio_destino: str,
             # Extraer audio
             if extraer_audio_individual(ruta_video, ruta_audio, formato_audio, calidad):
                 extraidos_exitosamente += 1
-                print(f"COMPLETADO: {nombre_audio}")
+                logger.info(f"COMPLETADO: {nombre_audio}")
             else:
-                print(f"FALLO: {os.path.basename(ruta_video)}")
+                logger.info(f"FALLO: {os.path.basename(ruta_video)}")
             
             # Callback progreso
             if callback_progreso:
                 callback_progreso(indice, total_archivos)
                 
         except Exception as e:
-            print(f"ERROR: {e}")
+            logger.info(f"ERROR: {e}")
     
-    print(f"\nEXTRACCION COMPLETADA")
-    print(f"Exitosos: {extraidos_exitosamente}")
-    print(f"Fallidos: {total_archivos - extraidos_exitosamente}")
+    logger.info(f"\nEXTRACCION COMPLETADA")
+    logger.info(f"Exitosos: {extraidos_exitosamente}")
+    logger.info(f"Fallidos: {total_archivos - extraidos_exitosamente}")
     
     return extraidos_exitosamente
 

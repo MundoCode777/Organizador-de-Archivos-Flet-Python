@@ -2,8 +2,9 @@
 Detección de FOTOS PARECIDAS (no solo idénticas): ráfagas, capturas repetidas,
 la misma foto redimensionada o recomprimida, etc.
 
-Usa "hash perceptual" (imagehash): dos imágenes que se ven casi iguales tienen
-hashes casi iguales. La diferencia se mide en bits distintos (distancia de Hamming).
+Usa un "hash perceptual" (dHash, hecho solo con Pillow): la imagen se reduce a 9x8 píxeles
+en gris y se anota si cada píxel es más claro que el de su derecha (64 bits). Dos imágenes que
+se ven casi iguales dan hashes casi iguales; la diferencia se mide en bits distintos (Hamming).
 """
 from __future__ import annotations
 
@@ -14,10 +15,6 @@ import logging
 
 from PIL import Image, ImageOps
 
-try:
-    import imagehash
-except ImportError:  # pragma: no cover
-    imagehash = None
 
 logger = logging.getLogger(__name__)
 
@@ -34,7 +31,25 @@ NIVELES_SENSIBILIDAD = {
 
 
 def disponible() -> bool:
-    return imagehash is not None
+    return True  # solo necesita Pillow
+
+
+def dhash(img: Image.Image, lado: int = 8) -> int:
+    """Hash perceptual de diferencias (64 bits por defecto)."""
+    gris = img.convert("L").resize((lado + 1, lado), Image.LANCZOS)
+    px = list(gris.getdata())
+    bits = 0
+    for fila in range(lado):
+        for col in range(lado):
+            izquierda = px[fila * (lado + 1) + col]
+            derecha = px[fila * (lado + 1) + col + 1]
+            bits = (bits << 1) | (izquierda > derecha)
+    return bits
+
+
+def distancia(a: int, b: int) -> int:
+    """Número de bits distintos entre dos hashes."""
+    return bin(a ^ b).count("1")
 
 
 def _listar_imagenes(directorio: str) -> list[str]:
@@ -69,8 +84,6 @@ def encontrar_imagenes_similares(directorio: str, nivel_sensibilidad: int = 3,
         dict: {id_grupo: [ruta_mejor_calidad, otras_rutas...]}. La primera ruta de cada
         grupo es la de mejor calidad (más resolución), que se sugiere conservar.
     """
-    if imagehash is None:
-        raise RuntimeError("Falta la librería 'imagehash'. Instálala con: pip install imagehash")
     if not os.path.isdir(directorio):
         return {}
 
@@ -79,12 +92,12 @@ def encontrar_imagenes_similares(directorio: str, nivel_sensibilidad: int = 3,
     total = len(rutas)
     logger.info(f"Buscando imágenes similares entre {total} imágenes (umbral {umbral}).")
 
-    hashes: list[tuple[str, object]] = []
+    hashes: list[tuple[str, int]] = []
     for i, ruta in enumerate(rutas):
         try:
             with Image.open(ruta) as img:
                 img = ImageOps.exif_transpose(img)  # respetar la rotación de la cámara
-                hashes.append((ruta, imagehash.phash(img)))
+                hashes.append((ruta, dhash(img)))
         except Exception as e:
             logger.warning(f"No se pudo analizar la imagen {ruta}: {e}")
         if en_progreso:
@@ -102,7 +115,7 @@ def encontrar_imagenes_similares(directorio: str, nivel_sensibilidad: int = 3,
     for i in range(len(hashes)):
         hi = hashes[i][1]
         for j in range(i + 1, len(hashes)):
-            if hi - hashes[j][1] <= umbral:
+            if distancia(hi, hashes[j][1]) <= umbral:
                 ri, rj = raiz(i), raiz(j)
                 if ri != rj:
                     padre[rj] = ri

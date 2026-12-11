@@ -31,6 +31,40 @@ def ruta_unica(ruta: str) -> str:
     return f"{base} ({i}){ext}"
 
 
+def crear_directorio_registrado(directorio: str) -> str | None:
+    """
+    Crea un directorio (y sus padres). Devuelve la carpeta de más arriba que NO existía
+    (para poder borrarla al deshacer), o None si ya existía.
+    """
+    directorio = os.path.abspath(directorio)
+    primera_nueva = None
+    actual = directorio
+    while not os.path.exists(actual):
+        primera_nueva = actual
+        padre = os.path.dirname(actual)
+        if padre == actual:
+            break
+        actual = padre
+    os.makedirs(directorio, exist_ok=True)
+    return primera_nueva
+
+
+def _borrar_vacias(carpeta: str) -> None:
+    """Borra la carpeta y sus subcarpetas solo si están vacías (nunca borra archivos)."""
+    if not os.path.isdir(carpeta):
+        return
+    for raiz, dirs, _ in os.walk(carpeta, topdown=False):
+        for d in dirs:
+            try:
+                os.rmdir(os.path.join(raiz, d))
+            except OSError:
+                pass
+    try:
+        os.rmdir(carpeta)
+    except OSError:
+        pass
+
+
 def _leer() -> list[dict]:
     try:
         with open(HISTORIAL_PATH, "r", encoding="utf-8") as f:
@@ -124,13 +158,9 @@ def deshacer_operacion(op_id: str) -> tuple[int, int]:
                 logger.error(f"Deshacer: error al mover '{destino}' a '{origen}': {e}")
                 omitidos += 1
 
-        # Borrar carpetas que creó la operación y que quedaron vacías
+        # Borrar carpetas que creó la operación y que quedaron vacías (también año/mes)
         for carpeta in op.get("carpetas_creadas", []):
-            try:
-                if os.path.isdir(carpeta) and not os.listdir(carpeta):
-                    os.rmdir(carpeta)
-            except OSError:
-                pass
+            _borrar_vacias(carpeta)
 
         op["deshecha"] = True
         _guardar(ops)

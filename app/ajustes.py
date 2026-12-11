@@ -22,7 +22,13 @@ AJUSTES_POR_DEFECTO = {
         "Videos": "Videos",
     },
     "carpetas_personalizadas": [],  # [[nombre, [extensiones]], ...]
-    "carpeta_vigilante": "",
+    "reglas": [],                   # [[texto_en_el_nombre, carpeta], ...]
+    "por_fecha": False,             # subcarpetas año/mes dentro de cada categoría
+    "carpeta_vigilante": "",        # (versión anterior, se migra a carpetas_vigilante)
+    "carpetas_vigilante": [],       # varias carpetas a vigilar
+    "notificaciones": True,         # avisos de Windows cuando el vigilante mueve algo
+    "bandeja": True,                # al cerrar, seguir vigilando en la bandeja del sistema
+    "vigilar_al_iniciar": False,    # activar la vigilancia al abrir la app
 }
 
 
@@ -47,6 +53,9 @@ class Ajustes:
             pass
         except (OSError, json.JSONDecodeError) as e:
             logger.warning(f"No se pudieron leer los ajustes, se usan los de por defecto: {e}")
+        # Migración: antes solo había una carpeta vigilada
+        if self.datos["carpeta_vigilante"] and not self.datos["carpetas_vigilante"]:
+            self.datos["carpetas_vigilante"] = [self.datos["carpeta_vigilante"]]
 
     def guardar(self) -> None:
         try:

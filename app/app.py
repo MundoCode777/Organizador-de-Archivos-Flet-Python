@@ -11,7 +11,9 @@ import flet as ft
 
 from app import tema
 from app.ajustes import Ajustes
+from app.bandeja import Bandeja, disponible as bandeja_disponible
 from app.vistas import VISTAS
+from core.inicio_windows import iniciado_minimizado
 
 logger = logging.getLogger(__name__)
 
@@ -39,6 +41,25 @@ class AplicacionGestorArchivos:
         self._construir_layout()
         self._mostrar_vista(0)
 
+        # Icono en la bandeja del sistema (para seguir vigilando con la ventana cerrada)
+        self.bandeja = None
+        if bandeja_disponible():
+            from app.vistas.vigilante import VistaVigilante
+            vigilante = self.vista(VistaVigilante)
+            self.bandeja = Bandeja(
+                "Administrador de Archivos",
+                al_abrir=self.mostrar_ventana,
+                al_salir=self.salir,
+                al_alternar_vigilancia=vigilante.alternar_desde_bandeja,
+                vigilando=lambda: vigilante.activo,
+            )
+            self.bandeja.iniciar()
+
+        # Activar la vigilancia al abrir (si se configuró o si Windows inició la app minimizada)
+        if self.ajustes.get("vigilar_al_iniciar") or iniciado_minimizado():
+            from app.vistas.vigilante import VistaVigilante
+            self.vista(VistaVigilante).iniciar_automatico()
+
     # ------------------------------------------------------------------ ventana
     def _configurar_ventana(self):
         p = self.pagina
@@ -51,12 +72,45 @@ class AplicacionGestorArchivos:
         p.window.min_height = 680
         p.window.icon = os.path.abspath("assets/app.ico")
         p.window.center()
-        p.on_close = self._al_cerrar
+        p.window.prevent_close = True  # decidimos nosotros si se cierra o se oculta en la bandeja
+        if iniciado_minimizado():
+            p.window.visible = False   # al iniciar con Windows: solo el icono de la bandeja
+        p.window.on_event = self._evento_ventana
 
-    def _al_cerrar(self, e):
+    def _evento_ventana(self, e):
+        if e.type != ft.WindowEventType.CLOSE:
+            return
+        from app.vistas.vigilante import VistaVigilante
+        vigilando = self.vista(VistaVigilante).activo
+        if vigilando and self.bandeja and self.ajustes.get("bandeja"):
+            self.ocultar_ventana()
+            self.notificar_windows("Sigo vigilando tus carpetas. Haz clic en el icono junto al reloj para abrir.")
+        else:
+            self.salir()
+
+    def ocultar_ventana(self):
+        self.pagina.window.visible = False
+        self.pagina.update()
+
+    def mostrar_ventana(self):
+        self.pagina.window.visible = True
+        self.pagina.window.minimized = False
+        self.pagina.update()
+        self.pagina.window.to_front()
+
+    def salir(self):
         for vista in self.vistas:
             if hasattr(vista, "al_cerrar_app"):
                 vista.al_cerrar_app()
+        if self.bandeja:
+            self.bandeja.detener()
+        self.pagina.window.prevent_close = False
+        self.pagina.window.destroy()
+
+    def notificar_windows(self, mensaje: str, titulo: str | None = None):
+        """Notificación de Windows (si están activadas en los ajustes)."""
+        if self.bandeja and self.ajustes.get("notificaciones"):
+            self.bandeja.notificar(mensaje, titulo)
 
     # ------------------------------------------------------------------ layout
     def _construir_layout(self):
