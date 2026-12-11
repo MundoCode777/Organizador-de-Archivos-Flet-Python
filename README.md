@@ -1,171 +1,172 @@
-# 📁 Administrador de Archivos Multi-herramienta
+<div align="center">
+
+<img src="assets/Logo.png" alt="Logo" width="120">
+
+# 📁 Administrador de Archivos Inteligente
+
+**7 herramientas para ordenar tu PC en una sola app de escritorio.**
+Organiza, limpia duplicados, procesa imágenes, renombra en lote, une PDFs y extrae audio de videos.
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
-[![Flet](https://img.shields.io/badge/Flet-UI-purple?style=for-the-badge&logoColor=white)](https://flet.dev/)
+[![Flet](https://img.shields.io/badge/Flet-UI-purple?style=for-the-badge)](https://flet.dev/)
+[![Windows](https://img.shields.io/badge/Windows-.exe-0078D6?style=for-the-badge&logo=windows&logoColor=white)](../../releases)
 [![License](https://img.shields.io/badge/License-Proprietary-red?style=for-the-badge&logo=lock&logoColor=white)](./LICENSE)
 
-Este es un **Administrador de Archivos** completo desarrollado con **Flet**, diseñado para simplificar y automatizar diversas tareas de gestión de archivos en tu sistema. Desde la organización de tu librería multimedia hasta la limpieza de duplicados y el procesamiento de imágenes, esta herramienta centraliza varias utilidades esenciales en una interfaz de usuario intuitiva y moderna.
+[Descargar](#-descarga-rápida-windows) · [Características](#-características) · [Instalación](#%EF%B8%8F-instalación-desde-el-código) · [English](#-english)
+
+</div>
 
 ---
 
+## 📸 Capturas
 
-## ✨ Características Principales
-
-El programa ofrece las siguientes funcionalidades, accesibles a través de pestañas dedicadas:
-
-* **Organizador de Archivos:**
-    * Clasifica automáticamente archivos en carpetas predefinidas (Música, Fotos, Documentos, Videos) o categorías personalizadas basadas en sus extensiones.
-    * Genera un resumen textual y un gráfico visual de la distribución de archivos en el directorio procesado. 
-    * Ideal para mantener tu directorio de descargas o cualquier carpeta grande ordenada.
-
-* **Eliminador de Duplicados:**
-    * Escanea un directorio para encontrar archivos idénticos utilizando la verificación de hash.
-    * Presenta una lista clara de duplicados, permitiéndote seleccionar cuáles deseas eliminar para liberar espacio en disco.
-
-* **Redimensionador de Imágenes:**
-    * Procesa lotes de imágenes, permitiendo redimensionarlas a dimensiones específicas (ancho/alto en píxeles) o a un porcentaje de su tamaño original.
-    * Útil para optimizar imágenes para la web o para colecciones personales.
-
-* **Conversor de Imágenes:**
-    * Convierte colecciones completas de imágenes de un formato a otro (ej., JPG a PNG, PNG a WebP).
-    * Soporta formatos comunes como PNG, JPEG, GIF, BMP y WebP.
-
-* **Renombrador de Archivos:**
-    * Renombra **masivamente** archivos en un directorio añadiendo prefijos, sufijos y una numeración secuencial.
-    * Ofrece una función de **previsualización** para asegurar que los nuevos nombres son los deseados antes de aplicar los cambios. 
-
-* **Fusionador de PDFs:**
-    * Combina **varios** archivos PDF en un único documento consolidado.
-    * Perfecto para unir reportes, capítulos o cualquier conjunto de documentos PDF. 
+<!-- Reemplaza estas rutas por capturas reales (recomendado: crear la carpeta docs/ y un GIF de la app en uso) -->
+| Organizar archivos | Eliminar duplicados |
+|:---:|:---:|
+| ![Organizar](docs/organizar.png) | ![Duplicados](docs/duplicados.png) |
 
 ---
 
+## ⬇️ Descarga rápida (Windows)
 
-## 📂 Estructura del Proyecto
+¿No quieres instalar Python? Descarga el ejecutable desde la sección **[Releases](../../releases)**, ábrelo y listo.
 
-El proyecto está modularizado para una mejor organización y mantenimiento:
+---
 
+## ✨ Características
+
+| Herramienta | Qué hace |
+|---|---|
+| 🗂️ **Organizar archivos** | Clasifica archivos en carpetas (Música, Fotos, Documentos, Videos o categorías personalizadas) según su extensión, y muestra un resumen con gráfico de distribución. |
+| 🧹 **Eliminar duplicados** | Encuentra archivos idénticos mediante hash y te deja elegir cuáles borrar para liberar espacio. |
+| 📐 **Redimensionar imágenes** | Cambia el tamaño de lotes de imágenes por ancho/alto en píxeles o por porcentaje. |
+| 🔄 **Convertir imágenes** | Convierte carpetas completas entre PNG, JPEG, GIF, BMP y WebP. |
+| ✏️ **Renombrar archivos** | Renombrado masivo con prefijo, sufijo y numeración, con **previsualización** antes de aplicar. |
+| 📑 **Fusionar PDFs** | Une varios PDFs en un único documento. |
+| 🎵 **Extraer audio** | Saca el audio de tus videos en MP3, WAV, FLAC o AAC (requiere [FFmpeg](https://ffmpeg.org/download.html)). |
+
+---
+
+## 🛠️ Instalación desde el código
+
+Requisitos: **Python 3.9 o superior**. Para extraer audio, además, **FFmpeg** instalado y en el PATH.
+
+```bash
+git clone https://github.com/MundoCode777/Organizador-de-Archivos-Flet-Python.git
+cd Organizador-de-Archivos-Flet-Python
+pip install -r requirements.txt
+python main.py
+```
+
+Se abrirá la ventana de la aplicación con todas las herramientas en pestañas.
+
+---
+
+## 📖 Cómo usar cada herramienta
+
+<details>
+<summary><b>🗂️ Organizar archivos</b></summary>
+
+- **Ruta de origen:** selecciona la carpeta que deseas organizar.
+- **Carpetas por defecto:** puedes cambiar sus nombres (Música, Fotos, Documentos, Videos).
+- **Carpetas personalizadas:** escribe un nombre y extensiones separadas por comas (ej. `zip,rar,7z` → "Comprimidos") y pulsa **Añadir personalizada**.
+- Pulsa **Organizar archivos**. Verás un resumen y un gráfico de distribución.
+</details>
+
+<details>
+<summary><b>🧹 Eliminar duplicados</b></summary>
+
+- Elige la carpeta y pulsa **Escanear duplicados**.
+- Se listan los grupos de archivos idénticos. El primero de cada grupo se considera el original y no se marca.
+- Marca los que quieras borrar y pulsa **Eliminar seleccionados** (el borrado es permanente).
+</details>
+
+<details>
+<summary><b>📐 Redimensionar imágenes</b></summary>
+
+- Selecciona la carpeta de origen y la de destino.
+- Indica **ancho**, **alto** o **porcentaje** (basta con uno).
+- Pulsa **Redimensionar imágenes**.
+</details>
+
+<details>
+<summary><b>🔄 Convertir imágenes</b></summary>
+
+- Selecciona la carpeta de origen y la de destino.
+- Elige el formato de destino (`png`, `jpeg`, `webp`…).
+- Pulsa **Convertir imágenes**.
+</details>
+
+<details>
+<summary><b>✏️ Renombrar archivos</b></summary>
+
+- Selecciona la carpeta.
+- Añade prefijo y/o sufijo y el número de inicio (ej. `1` → `archivo_001.ext`).
+- Pulsa **Previsualizar renombrado** y, si te gusta, **Realizar renombrado**.
+</details>
+
+<details>
+<summary><b>📑 Fusionar PDFs</b></summary>
+
+- Pulsa **Seleccionar PDFs para fusionar** y elige varios archivos.
+- Escribe el nombre del PDF de salida y pulsa **Fusionar PDFs**.
+- El resultado se guarda en la carpeta del primer PDF seleccionado.
+</details>
+
+<details>
+<summary><b>🎵 Extraer audio</b></summary>
+
+- Requiere **FFmpeg**. La app verifica automáticamente si está instalado.
+- Selecciona la carpeta de videos, la carpeta de destino y el formato de audio.
+- Pulsa **Extraer audio**.
+</details>
+
+---
+
+## 📂 Estructura del proyecto
+
+```
 .
+├── main.py                   # Interfaz Flet (punto de entrada)
+├── organizador_archivos.py   # Organización de archivos y resúmenes
+├── buscador_duplicados.py    # Búsqueda y eliminación de duplicados
+├── procesador_imagenes.py    # Redimensionar y convertir imágenes
+├── renombrador_archivos.py   # Previsualización y renombrado masivo
+├── fusionador_pdfs.py        # Fusión de PDFs
+├── audio.py                  # Extracción de audio con FFmpeg
+├── config.py                 # Carpetas por defecto y ruta del log
+└── assets/                   # Logo e icono de la app
+```
 
-├── main.py                   # Archivo principal de la aplicación Flet (punto de entrada)
-
-├── organizador_archivos.py   # Lógica para organizar archivos y generar resúmenes
-
-├── buscador_duplicados.py    # Lógica para encontrar y eliminar archivos duplicados
-
-├── procesador_imagenes.py    # Lógica para redimensionar y convertir imágenes
-
-├── renombrador_archivos.py   # Lógica para previsualizar y realizar renombrado masivo
-
-├── fusionador_pdfs.py        # Lógica para fusionar múltiples archivos PDF
-
-├── config.py                 # Configuraciones por defecto (extensiones de carpetas, rutas de logs)
-
-└── assets/                   # Directorio para recursos de la aplicación (ej. logs)
-
-└── file_manager.log      # Archivo de registro de la aplicación
+Las operaciones y errores se registran en `assets/file_manager.log`.
 
 ---
 
+## 🌎 English
 
-## 🛠️ Requisitos e Instalación
+**Smart File Manager** is a desktop app built with Python + Flet that bundles 7 everyday tools: file organizer by type (with charts), duplicate finder (hash-based), batch image resizer and converter, bulk renamer with preview, PDF merger, and audio extraction from videos (FFmpeg).
 
-Asegúrate de tener **Python 3.9 o superior** instalado en tu sistema.
+```bash
+pip install -r requirements.txt
+python main.py
+```
 
-Para instalar las bibliotecas necesarias, ejecuta el siguiente comando en tu terminal:
-
-    ```bash
-    pip install -r requirements.txt
-    ```
-
----
-
-
-## 🚀 Uso
-1.  **Clona o descarga** este repositorio en tu máquina local.
-2.  Navega al directorio del proyecto en tu terminal.
-3.  **Ejecuta la aplicación principal:**
-    ```bash
-    python main.py
-    ```
-    Una ventana de la aplicación de escritorio se abrirá, presentándote la interfaz con todas las funcionalidades.
+Or grab the Windows `.exe` from **[Releases](../../releases)**.
 
 ---
 
+## 👥 Autores
 
-## Guía Rápida de Funcionalidades:
-
-* **Organizar Archivos:** Selecciona la **"Ruta de Origen"**, define tus preferencias de carpetas (por defecto o personalizadas) y haz clic en **"Organizar Archivos"**.
-
-* **Eliminar Duplicados:** Elige la **"Carpeta para Duplicados"**, **"Escanear Duplicados"**, revisa la lista y selecciona los archivos a **"Eliminar Seleccionados"**.
-
-* **Redimensionar Imágenes:** Especifica **"Carpeta de Origen"** y **"Carpeta de Destino"**, introduce las dimensiones o porcentaje deseado y **"Redimensionar Imágenes"**.
-
-* **Renombrar Archivos:** Selecciona la **"Carpeta a Renombrar"**, configura prefijos/sufijos/inicio numérico, **"Previsualizar Renombrado"** y luego **"Realizar Renombrado"**.
-
-* **Fusionar PDFs:** Haz clic en **"Seleccionar PDFs para Fusionar"**, elige tus archivos, ingresa un **"Nombre del PDF de Salida"** y **"Fusionar PDFs"**.
-
-* **Convertir Imágenes:** Elige **"Carpeta de Origen"** y **"Carpeta de Destino"**, selecciona el **"Formato de Destino"** y haz clic en **"Convertir Imágenes"**.
-
----
-
-
-## Cómo usar cada funcionalidad:
-
-### 1. Organizar Archivos
-* **Ruta de Origen:** Selecciona la carpeta que deseas organizar.
-* **Carpetas por Defecto:** Puedes cambiar los nombres de las carpetas por defecto (Música, Fotos, Documentos, Videos).
-* **Carpetas Personalizadas:**
-    * Ingresa un **Nombre de Carpeta** y **Extensiones** separadas por comas (ej. `zip,rar,7z` para una carpeta "Comprimidos").
-    * Haz clic en **"Añadir Personalizada"**.
-* Haz clic en **"Organizar Archivos"** para iniciar el proceso.
-* Se mostrará un resumen de los archivos organizados y un gráfico de distribución.
-
-### 2. Eliminar Duplicados
-* **Carpeta para Duplicados:** Selecciona el directorio donde deseas buscar duplicados.
-* Haz clic en **"Escanear Duplicados"**.
-* La aplicación listará los grupos de archivos duplicados. Marca las casillas de los archivos que deseas eliminar (el primero de cada grupo se considera el original y no está marcado por defecto).
-* Haz clic en **"Eliminar Seleccionados"** para borrarlos permanentemente.
-
-### 3. Redimensionar Imágenes
-* **Carpeta de Origen de Imágenes:** Selecciona la carpeta que contiene las imágenes a redimensionar.
-* **Carpeta de Destino para Imágenes:** Selecciona la carpeta donde se guardarán las imágenes redimensionadas.
-* **Opciones de Redimensionado:** Ingresa un **Ancho**, **Alto** o **Porcentaje** para el redimensionamiento. Solo necesitas uno de ellos (ej. 800 en ancho, o 50 en porcentaje).
-* Haz clic en **"Redimensionar Imágenes"**.
-
-### 4. Renombrar Archivos
-* **Carpeta a Renombrar:** Selecciona el directorio con los archivos que deseas renombrar.
-* **Prefijo / Sufijo:** Opcionalmente, añade un prefijo o sufijo al nombre del archivo.
-* **Inicio Numérico:** Define el número de inicio para la secuencia numérica (ej. 1 para `archivo_001.ext`).
-* Haz clic en **"Previsualizar Renombrado"** para ver cómo se verán los nombres de los archivos antes de aplicar los cambios.
-* Haz clic en **"Realizar Renombrado"** para aplicar los cambios.
-
-### 5. Fusionar PDFs
-* **Seleccionar PDFs para Fusionar:** Haz clic en este botón para abrir un explorador de archivos y seleccionar **múltiples** archivos PDF.
-* **Nombre del PDF de Salida:** Ingresa el nombre del archivo PDF combinado que se creará.
-* Haz clic en **"Fusionar PDFs"**. El PDF resultante se guardará en el mismo directorio que el primer PDF seleccionado.
-
-### 6. Convertir Imágenes
-* **Carpeta de Origen de Imágenes:** Selecciona la carpeta que contiene las imágenes a convertir.
-* **Carpeta de Destino para Imágenes:** Selecciona la carpeta donde se guardarán las imágenes convertidas.
-* **Formato de Destino:** Elige el formato al que deseas convertir las imágenes (ej. `png`, `jpeg`).
-* Haz clic en **"Convertir Imágenes"**.
-
----
-
-
-## 📝 Registro de Actividades
-Todas las operaciones importantes y errores son registrados en el archivo `assets/file_manager.log`. Esto es útil para la depuración y para mantener un registro de las acciones realizadas por la aplicación.
-
----
-
+Desarrollado por **SAVC16** y **MundoCode777**.
 
 ## 📄 Licencia
 
-Este software es **privado y propietario**. Todos los derechos están reservados por SAVC16 y MundoCode777.
+Este software es **privado y propietario**. Todos los derechos están reservados por SAVC16 y MundoCode777. Consulta el archivo [LICENSE](./LICENSE).
 
-La copia, modificación, distribución o cualquier uso de este software sin la **autorización expresa y por escrito** de los desarrolladores está estrictamente prohibida.
+Para consultas sobre licencias o colaboraciones, contacta directamente con los desarrolladores.
 
-Para cualquier consulta sobre licencias o colaboraciones, por favor, póngase en contacto directamente con los desarrolladores.
+<div align="center">
 
----
+⭐ Si te resulta útil, ¡deja una estrella!
+
+</div>
