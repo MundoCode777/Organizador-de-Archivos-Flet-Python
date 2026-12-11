@@ -18,15 +18,15 @@ Organiza automáticamente tu carpeta de Descargas, encuentra fotos repetidas, re
 
 ---
 
-<!-- PENDIENTE: activar cuando estén las capturas del nuevo diseño (guardarlas en docs/)
 ## 📸 Capturas
 
-| Organizar archivos | Fotos parecidas |
+| Organizar archivos (modo claro) | Fotos parecidas (modo oscuro) |
 |:---:|:---:|
-| ![Organizar](docs/organizar.png) | ![Fotos parecidas](docs/duplicados.png) |
+| ![Organizar archivos](docs/organizar.png) | ![Fotos parecidas](docs/duplicados.png) |
+| **Modo Vigilante** | **Historial con Deshacer** |
+| ![Modo Vigilante](docs/vigilante.png) | ![Historial](docs/historial.png) |
 
 ---
--->
 
 ## ⬇️ Descarga rápida (Windows)
 
