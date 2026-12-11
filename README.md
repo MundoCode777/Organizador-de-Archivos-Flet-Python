@@ -33,7 +33,7 @@ Organiza solo tu carpeta de Descargas, encuentra fotos repetidas, renombra en lo
 
 ## ⬇️ Descarga rápida (Windows)
 
-1. Ve a **[Releases](../../releases/latest)** y descarga `Administrador de Archivos Inteligente.exe`.
+1. Ve a **[Releases](../../releases/latest)** y descarga `Administrador.de.Archivos.Inteligente.exe`.
 2. Ábrelo. **No necesitas instalar Python ni FFmpeg**: todo va incluido.
 
 > Windows SmartScreen puede avisar porque el ejecutable no está firmado: pulsa *Más información → Ejecutar de todas formas*.
