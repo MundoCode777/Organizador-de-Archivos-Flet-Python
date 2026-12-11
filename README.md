@@ -45,6 +45,7 @@ Organiza automáticamente tu carpeta de Descargas, encuentra fotos repetidas, re
 | 🖼️ **Fotos parecidas** | No solo duplicados exactos: encuentra ráfagas, capturas repetidas y la misma foto redimensionada o recomprimida, con miniaturas para comparar. Sugiere conservar la de mejor calidad. |
 | 🗑️ **Borrado seguro** | Los duplicados se envían a la **Papelera de reciclaje**, nunca se borran para siempre. |
 | 🛡️ **Nunca sobrescribe** | Si ya existe un archivo con el mismo nombre en el destino, se guarda como `nombre (1).ext`. |
+| 🌙 **Modo oscuro** | Diseño moderno (Material 3) con modo claro y oscuro; recuerda tu elección y tu configuración. |
 
 ### 🧰 Todas las herramientas
 
@@ -73,7 +74,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Se abrirá la ventana de la aplicación con todas las herramientas en pestañas.
+Se abrirá la ventana de la aplicación con todas las herramientas en el menú lateral.
 
 ---
 
@@ -145,7 +146,7 @@ Se abrirá la ventana de la aplicación con todas las herramientas en pestañas.
 <details>
 <summary><b>🕘 Historial y Deshacer</b></summary>
 
-- La pestaña **Historial** muestra las últimas 50 operaciones (organizar, renombrar y Modo Vigilante).
+- La sección **Historial** muestra las últimas 50 operaciones (organizar, renombrar y Modo Vigilante).
 - Pulsa **Deshacer** en cualquiera para devolver los archivos a su lugar.
 - Si un archivo se movió o borró después, se omite y se te avisa; nunca se sobrescribe nada.
 - El historial se guarda en `~/.administrador_archivos/historial.json`.
@@ -165,21 +166,32 @@ Se abrirá la ventana de la aplicación con todas las herramientas en pestañas.
 
 ```
 .
-├── main.py                   # Interfaz Flet (punto de entrada)
-├── organizador_archivos.py   # Organización de archivos y resúmenes
-├── buscador_duplicados.py    # Búsqueda y eliminación de duplicados
-├── procesador_imagenes.py    # Redimensionar y convertir imágenes
-├── renombrador_archivos.py   # Previsualización y renombrado masivo
-├── fusionador_pdfs.py        # Fusión de PDFs
-├── audio.py                  # Extracción de audio con FFmpeg
-├── historial.py              # Historial de operaciones y Deshacer
-├── vigilante.py              # Modo Vigilante (watchdog)
-├── duplicados_similares.py   # Fotos parecidas (hash perceptual)
-├── config.py                 # Carpetas por defecto y ruta del log
-└── assets/                   # Logo e icono de la app
+├── main.py                       # Punto de entrada (solo arranca la app)
+├── core/                         # Lógica de cada herramienta, sin interfaz
+│   ├── config.py                 # Carpetas por defecto y rutas
+│   ├── organizador_archivos.py   # Organizar por tipo
+│   ├── vigilante.py              # Modo Vigilante (watchdog)
+│   ├── buscador_duplicados.py    # Duplicados exactos (SHA-256) → Papelera
+│   ├── duplicados_similares.py   # Fotos parecidas (hash perceptual)
+│   ├── procesador_imagenes.py    # Redimensionar y convertir imágenes
+│   ├── renombrador_archivos.py   # Renombrado masivo
+│   ├── fusionador_pdfs.py        # Unir PDFs
+│   ├── audio.py                  # Extracción de audio con FFmpeg
+│   └── historial.py              # Historial de operaciones y Deshacer
+├── app/                          # Interfaz gráfica (Flet)
+│   ├── app.py                    # Ventana, menú lateral y modo claro/oscuro
+│   ├── tema.py                   # Colores y medidas (cambia COLOR_SEMILLA para recolorear todo)
+│   ├── componentes.py            # Piezas reutilizables: tarjetas, selector de carpeta, estados…
+│   ├── ajustes.py                # Preferencias que se guardan al cerrar
+│   └── vistas/                   # Una pantalla por archivo
+│       ├── organizar.py  vigilante.py  duplicados.py  imagenes.py
+│       └── renombrar.py  pdfs.py  audio.py  historial.py
+└── assets/                       # Logo e icono
 ```
 
-Las operaciones y errores se registran en `assets/file_manager.log`.
+¿Quieres añadir una herramienta? Crea su lógica en `core/`, su pantalla en `app/vistas/` (heredando de `Vista`) y regístrala en `app/vistas/__init__.py`.
+
+Tus preferencias (tema, nombres de carpetas, carpetas personalizadas, carpeta vigilada) y el historial se guardan en `~/.administrador_archivos/`. Los registros de actividad, en `assets/file_manager.log`.
 
 ---
 

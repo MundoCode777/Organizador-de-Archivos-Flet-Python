@@ -16,9 +16,9 @@ import shutil
 import logging
 import threading
 
-from config import EXTENSIONES_TEMPORALES
-from historial import ruta_unica, registrar_operacion, agregar_movimiento
-from organizador_archivos import carpeta_para_archivo
+from .config import EXTENSIONES_TEMPORALES
+from .historial import ruta_unica, registrar_operacion, agregar_movimiento
+from .organizador_archivos import carpeta_para_archivo
 
 try:
     from watchdog.observers import Observer

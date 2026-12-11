@@ -1,7 +1,7 @@
 import os
 import logging
 
-from historial import registrar_operacion
+from .historial import registrar_operacion
 
 logger = logging.getLogger(__name__)
 

@@ -9,8 +9,8 @@ import numpy as np
 import io
 import base64
 
-from config import DEFAULT_FOLDERS, LOG_FILE_PATH
-from historial import ruta_unica, registrar_operacion
+from .config import DEFAULT_FOLDERS, LOG_FILE_PATH
+from .historial import ruta_unica, registrar_operacion
 
 logger = logging.getLogger(__name__)
 
@@ -152,6 +152,14 @@ def organizar_archivos_en_directorio(dir_origen: str, carpetas: dict, en_progres
             if en_progreso:
                 en_progreso((i + 1), total_archivos)
     finally:
+        # Quitar las carpetas recién creadas que quedaron vacías (ej. "Videos" si no había videos)
+        for carpeta in list(carpetas_creadas):
+            try:
+                if not os.listdir(carpeta):
+                    os.rmdir(carpeta)
+                    carpetas_creadas.remove(carpeta)
+            except OSError:
+                pass
         # Se registra aunque el proceso se interrumpa, para poder deshacer lo ya movido
         registrar_operacion(
             "organizar",
@@ -159,13 +167,6 @@ def organizar_archivos_en_directorio(dir_origen: str, carpetas: dict, en_progres
             movimientos,
             carpetas_creadas,
         )
-        if not movimientos:
-            # Nada se movió: quitar las carpetas vacías recién creadas
-            for carpeta in carpetas_creadas:
-                try:
-                    os.rmdir(carpeta)
-                except OSError:
-                    pass
 
     logger.info("Organización de archivos completada.")
     return contador_organizados

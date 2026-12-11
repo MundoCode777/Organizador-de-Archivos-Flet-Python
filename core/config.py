@@ -14,7 +14,9 @@ LOG_FILE_PATH = './assets/file_manager.log'
 # Historial de operaciones (para "Deshacer"). Se guarda en la carpeta del usuario
 # para que funcione igual desde el código y desde el .exe.
 import os as _os
-HISTORIAL_PATH = _os.path.join(_os.path.expanduser("~"), ".administrador_archivos", "historial.json")
+CARPETA_DATOS_USUARIO = _os.path.join(_os.path.expanduser("~"), ".administrador_archivos")
+HISTORIAL_PATH = _os.path.join(CARPETA_DATOS_USUARIO, "historial.json")
+AJUSTES_PATH = _os.path.join(CARPETA_DATOS_USUARIO, "ajustes.json")
 MAX_OPERACIONES_HISTORIAL = 50
 
 # Extensiones de archivos temporales de descargas que el Modo Vigilante ignora

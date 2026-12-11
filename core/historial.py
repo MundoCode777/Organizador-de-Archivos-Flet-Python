@@ -14,7 +14,7 @@ import logging
 import threading
 from datetime import datetime
 
-from config import HISTORIAL_PATH, MAX_OPERACIONES_HISTORIAL
+from .config import HISTORIAL_PATH, MAX_OPERACIONES_HISTORIAL
 
 logger = logging.getLogger(__name__)
 _lock = threading.RLock()

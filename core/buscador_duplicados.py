@@ -3,7 +3,7 @@ import hashlib
 import asyncio
 import logging
 
-from config import LOG_FILE_PATH
+from .config import LOG_FILE_PATH
 
 try:
     from send2trash import send2trash
