@@ -18,14 +18,15 @@ Organiza automáticamente tu carpeta de Descargas, encuentra fotos repetidas, re
 
 ---
 
+<!-- PENDIENTE: activar cuando estén las capturas del nuevo diseño (guardarlas en docs/)
 ## 📸 Capturas
 
-<!-- Reemplaza estas rutas por capturas reales (recomendado: crear la carpeta docs/ y un GIF de la app en uso) -->
-| Organizar archivos | Eliminar duplicados |
+| Organizar archivos | Fotos parecidas |
 |:---:|:---:|
-| ![Organizar](docs/organizar.png) | ![Duplicados](docs/duplicados.png) |
+| ![Organizar](docs/organizar.png) | ![Fotos parecidas](docs/duplicados.png) |
 
 ---
+-->
 
 ## ⬇️ Descarga rápida (Windows)
 
