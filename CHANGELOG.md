@@ -2,6 +2,17 @@
 
 Todos los cambios importantes del proyecto. Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [2.1.0] - 2026-12-16
+
+### ✨ Nuevo
+- **Instalador para Windows** (`Instalar-Administrador-de-Archivos-v2.1.0.exe`): crea accesos en el Menú Inicio y, si quieres, en el Escritorio, y se desinstala desde *Configuración → Aplicaciones*. No pide permisos de administrador.
+- La app **abre mucho más rápido**: ya no tiene que descomprimirse cada vez que se inicia.
+- Descarga más ligera (~90 MB en lugar de 122 MB).
+
+### 🔧 Cambios
+- Al desinstalar se cierra la app (también si estaba en la bandeja) y se quita «Iniciar con Windows».
+- `python crear_exe.py` genera la app y el instalador; `python crear_exe.py --un-archivo` sigue creando un único `.exe` portable.
+
 ## [2.0.0] - 2026-12-10
 
 ### ✨ Nuevo

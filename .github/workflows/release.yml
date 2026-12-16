@@ -22,7 +22,14 @@ jobs:
         run: pip install -r requirements.txt pyinstaller flet-cli==0.28.3 flet-desktop==0.28.3
       - name: Pruebas
         run: python -m pytest -q
-      - name: Generar el .exe
+      - name: Instalar Inno Setup (si falta)
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and
+              -not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+      - name: Generar la app y el instalador
         env:
           VERSION: ${{ github.ref_name }}
         run: python crear_exe.py
@@ -36,11 +43,12 @@ jobs:
           texto = open("CHANGELOG.md", encoding="utf-8").read()
           m = re.search(rf"^## \[?v?{re.escape(version)}\]?.*?$(.*?)(?=^## |\Z)", texto, re.S | re.M)
           notas = m.group(1).strip() if m else "Consulta CHANGELOG.md"
-          notas += "\n\n**Descarga** el archivo `.exe` de abajo, ábrelo y listo (no necesitas instalar Python ni FFmpeg)."
+          notas += f"\n\n**Descarga** `Instalar-Administrador-de-Archivos-v{version}.exe` de abajo, ábrelo y sigue los pasos. Crea accesos en el Menú Inicio y el Escritorio y se desinstala desde *Configuración → Aplicaciones*. No necesitas instalar Python ni FFmpeg."
           open("notas_version.md", "w", encoding="utf-8").write(notas)
-      - name: Crear la Release con el .exe
+      - name: Crear la Release con el instalador
         uses: softprops/action-gh-release@v2
         with:
           name: Administrador de Archivos Inteligente ${{ github.ref_name }}
           body_path: notas_version.md
-          files: dist/*.exe
+          files: dist/Instalar-*.exe
+          fail_on_unmatched_files: true

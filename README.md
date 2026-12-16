@@ -7,7 +7,7 @@
 **Ordena tu PC en una sola app de escritorio, sin miedo a romper nada.**
 Organiza solo tu carpeta de Descargas, encuentra fotos repetidas, renombra en lote, une PDFs y más. Y si algo no te gusta: **Deshacer**.
 
-[![Descargar](https://img.shields.io/github/v/release/MundoCode777/Organizador-de-Archivos-Flet-Python?label=Descargar%20.exe&style=for-the-badge&logo=windows&logoColor=white&color=0078D6)](../../releases/latest)
+[![Descargar](https://img.shields.io/github/v/release/MundoCode777/Organizador-de-Archivos-Flet-Python?label=Descargar%20para%20Windows&style=for-the-badge&logo=windows&logoColor=white&color=0078D6)](../../releases/latest)
 [![Pruebas](https://img.shields.io/github/actions/workflow/status/MundoCode777/Organizador-de-Archivos-Flet-Python/pruebas.yml?branch=master&label=pruebas&style=for-the-badge&logo=github)](../../actions/workflows/pruebas.yml)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![Flet](https://img.shields.io/badge/Flet-0.28-purple?style=for-the-badge)](https://flet.dev/)
@@ -33,10 +33,15 @@ Organiza solo tu carpeta de Descargas, encuentra fotos repetidas, renombra en lo
 
 ## ⬇️ Descarga rápida (Windows)
 
-1. Ve a **[Releases](../../releases/latest)** y descarga `Administrador.de.Archivos.Inteligente.exe`.
-2. Ábrelo. **No necesitas instalar Python ni FFmpeg**: todo va incluido.
+1. Ve a **[Releases](../../releases/latest)** y descarga **`Instalar-Administrador-de-Archivos-vX.Y.Z.exe`**.
+2. Ábrelo y pulsa *Siguiente* hasta terminar. **No necesitas instalar Python ni FFmpeg**: todo va incluido.
+3. Búscala en el **Menú Inicio** (o en el Escritorio, si marcaste el acceso directo).
 
-> Windows SmartScreen puede avisar porque el ejecutable no está firmado: pulsa *Más información → Ejecutar de todas formas*.
+- No pide permisos de administrador (se instala para tu usuario; puedes elegir «para todos los usuarios»).
+- Para **actualizar**, instala la versión nueva encima: tus ajustes e historial se conservan.
+- Para **desinstalar**: *Configuración → Aplicaciones → Administrador de Archivos Inteligente*.
+
+> Windows SmartScreen puede avisar porque el instalador no está firmado: pulsa *Más información → Ejecutar de todas formas*.
 
 ---
 
@@ -89,14 +94,17 @@ python main.py
 python -m pytest
 ```
 
-### 📦 Crear el `.exe`
+### 📦 Crear el instalador
+
+Necesitas [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`).
 
 ```bash
-pip install pyinstaller flet-cli==0.28.3
-python crear_exe.py        # genera dist/Administrador de Archivos Inteligente.exe
+pip install pyinstaller flet-cli==0.28.3 flet-desktop==0.28.3
+python crear_exe.py               # dist/Instalar-Administrador-de-Archivos-vX.Y.Z.exe
+python crear_exe.py --un-archivo  # opcional: un único .exe portable
 ```
 
-Al publicar una etiqueta (`git tag v2.1.0 && git push origin v2.1.0`), **GitHub Actions** ejecuta las pruebas, genera el `.exe` y crea la Release automáticamente con las notas del [CHANGELOG](CHANGELOG.md).
+Al publicar una etiqueta (`git tag v2.1.0 && git push origin v2.1.0`), **GitHub Actions** ejecuta las pruebas, genera el instalador y crea la Release automáticamente con las notas del [CHANGELOG](CHANGELOG.md).
 
 ---
 
@@ -185,7 +193,8 @@ Todo se guarda y lo usa también el Modo Vigilante.
 ```
 .
 ├── main.py                       # Punto de entrada (solo arranca la app)
-├── crear_exe.py                  # Genera el .exe
+├── crear_exe.py                  # Genera la app y el instalador
+├── instalador.iss                # Script del instalador (Inno Setup)
 ├── core/                         # Lógica de cada herramienta, sin interfaz
 │   ├── config.py                 # Carpetas por defecto y rutas
 │   ├── organizador_archivos.py   # Organizar por tipo, reglas y fecha
@@ -228,7 +237,7 @@ Tus preferencias, el historial y el registro de actividad (`registro.log`) se gu
 - 🗑️ **Safe delete** – duplicates go to the Recycle Bin; files are never overwritten.
 - 🌙 Modern UI with **dark mode**. Plus batch image resize/convert, bulk renamer with live preview, PDF merger and audio extraction (**FFmpeg bundled**).
 
-Download the `.exe` from **[Releases](../../releases/latest)** (no Python or FFmpeg needed), or run from source:
+Download the **installer** (`Instalar-Administrador-de-Archivos-vX.Y.Z.exe`) from **[Releases](../../releases/latest)**: no admin rights, Python or FFmpeg needed. Or run from source:
 
 ```bash
 pip install -r requirements.txt
